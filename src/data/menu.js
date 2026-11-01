@@ -5,8 +5,8 @@
  * ALL PRICES ARE PLACEHOLDERS — replace with the restaurant's real menu and prices (SAR).
  *
  * Flags:
- *  signature  → shown in "Signature Dishes"
- *  bestSeller → shown in "Best Sellers"
+ *  signature  → shown first in "Our Recommendations" (the first one is the featured dish)
+ *  bestSeller → also shown in "Our Recommendations"
  *  chefPick   → shown in "Chef Recommendations"
  *  image      → path under /public (e.g. '/images/menu/masgouf.jpg'); null shows a placeholder
  */
@@ -264,6 +264,9 @@ export const menuItems = [
 
 export const menuById = Object.fromEntries(menuItems.map((item) => [item.id, item]));
 
-export const signatureDishes = menuItems.filter((i) => i.signature);
-export const bestSellers = menuItems.filter((i) => i.bestSeller);
+/** "Our Recommendations": signature dishes first, then the remaining best sellers. */
+export const recommendations = [
+  ...menuItems.filter((i) => i.signature),
+  ...menuItems.filter((i) => i.bestSeller && !i.signature),
+];
 export const chefPicks = menuItems.filter((i) => i.chefPick);

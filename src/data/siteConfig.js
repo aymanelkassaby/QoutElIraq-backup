@@ -48,31 +48,16 @@ export const siteConfig = {
   },
 
   /**
-   * Branches. `mapsUrl` is only rendered when a real address is supplied.
-   * PLACEHOLDER entries below — replace with real branch data.
+   * The restaurant's single location. `mapsUrl` is only rendered when a real address is supplied.
+   * Phone and opening hours come from `contact.phone` and `hours` above.
+   * PLACEHOLDER — replace with the real address and set `placeholder: false`.
    */
-  branches: [
-    {
-      id: 'branch-1',
-      name: { ar: '[اسم الفرع الأول]', en: '[Branch name 1]' },
-      city: { ar: '[المدينة]', en: '[City]' },
-      address: { ar: '[العنوان التفصيلي]', en: '[Full street address]' },
-      phone: '',
-      hours: null,
-      mapsUrl: '',
-      placeholder: true,
-    },
-    {
-      id: 'branch-2',
-      name: { ar: '[اسم الفرع الثاني]', en: '[Branch name 2]' },
-      city: { ar: '[المدينة]', en: '[City]' },
-      address: { ar: '[العنوان التفصيلي]', en: '[Full street address]' },
-      phone: '',
-      hours: null,
-      mapsUrl: '',
-      placeholder: true,
-    },
-  ],
+  location: {
+    city: { ar: '[المدينة]', en: '[City]' },
+    address: { ar: '[العنوان التفصيلي]', en: '[Full street address]' },
+    mapsUrl: '',
+    placeholder: true,
+  },
 
   /**
    * Customer reviews. Only add genuine reviews with the customer's permission.

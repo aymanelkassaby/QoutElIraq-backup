@@ -17,10 +17,10 @@ Arabic (RTL) is served at `/`, English (LTR) at `/en/`. Orders are handed off to
 Everything business-specific lives in two files:
 
 - **`src/data/siteConfig.js`** — `whatsappNumber` (digits only, e.g. `9665XXXXXXXX`), `siteUrl`, phone, email,
-  opening hours, branches (+ Google Maps links), social accounts, genuine reviews, photography paths, `deliveryFee`.
+  opening hours, the single location (+ Google Maps link), social accounts, genuine reviews, photography paths, `deliveryFee`.
   Set `previewMode: false` to remove the "sample content" banner.
 - **`src/data/menu.js`** — categories, dishes, descriptions and **prices (all current prices are placeholders)**.
-  Flags `signature`, `bestSeller`, `chefPick` feed the featured sections.
+  Flags `signature` + `bestSeller` feed "Our Recommendations" (first signature dish is featured); `chefPick` feeds "Chef Recommendations".
 
 Photos: put files in `public/images/` and reference them (e.g. `'/images/hero.jpg'`). Any image left as `null`
 renders a labelled placeholder. Add a 1200×630 `ogImage` for social sharing.

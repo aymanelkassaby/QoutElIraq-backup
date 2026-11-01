@@ -1,0 +1,179 @@
+---
+import MapPin from '@lucide/astro/icons/map-pin';
+import Phone from '@lucide/astro/icons/phone';
+import Clock from '@lucide/astro/icons/clock';
+import Navigation from '@lucide/astro/icons/navigation';
+import SectionHeading from './ui/SectionHeading.astro';
+import Star from './ui/Star.astro';
+import BrandIcon from './ui/BrandIcon.astro';
+import { siteConfig, whatsappUrl } from '../data/siteConfig.js';
+import { useTranslations } from '../i18n/ui.js';
+
+interface Props {
+  lang: 'ar' | 'en';
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const { location, contact, hours } = siteConfig;
+---
+
+<section class="section section--raised location" id="location" aria-labelledby="location-title">
+  <div class="container">
+    <SectionHeading eyebrow={t('location.eyebrow')} title={t('location.title')} id="location-title" />
+
+    <div class="location__card" data-reveal>
+      <div class="location__seal" aria-hidden="true">
+        <Star size={28} />
+        <span>{siteConfig.name.ar}</span>
+        <small>{siteConfig.name.en}</small>
+      </div>
+
+      <div class="location__info">
+        <p class="location__city" class:list={{ 'placeholder-text': location.placeholder }}>{location.city[lang]}</p>
+        <ul class="location__meta" role="list">
+          <li>
+            <MapPin aria-hidden="true" />
+            <span class:list={{ 'placeholder-text': location.placeholder }}>{location.address[lang]}</span>
+          </li>
+          <li>
+            <Clock aria-hidden="true" />
+            <span class="placeholder-text">{hours[lang]}</span>
+          </li>
+          <li>
+            <Phone aria-hidden="true" />
+            {
+              contact.phone ? (
+                <a href={`tel:${contact.phone.replace(/\s/g, '')}`} dir="ltr">
+                  {contact.phone}
+                </a>
+              ) : (
+                <span class="placeholder-text">{t('footer.phonePending')}</span>
+              )
+            }
+          </li>
+        </ul>
+
+        <div class="location__actions">
+          {
+            location.mapsUrl ? (
+              <a class="btn btn--gold btn--sm" href={location.mapsUrl} target="_blank" rel="noopener">
+                <Navigation aria-hidden="true" />
+                {t('location.directions')}
+              </a>
+            ) : (
+              <p class="location__pending">{t('location.mapPending')}</p>
+            )
+          }
+          <a class="btn btn--outline btn--sm" href={whatsappUrl(t('wa.greeting'))} target="_blank" rel="noopener">
+            <BrandIcon name="whatsapp" size={16} />
+            {t('hero.ctaOrder')}
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .location__card {
+    position: relative;
+    display: grid;
+    gap: var(--space-6);
+    max-width: 56rem;
+    margin-inline: auto;
+    padding: var(--space-7) var(--space-6);
+    background: var(--color-bg);
+    border: var(--border-hairline);
+  }
+
+  .location__card::before {
+    content: '';
+    position: absolute;
+    inset-block-start: -1px;
+    inset-inline-start: var(--space-6);
+    width: 3rem;
+    height: 2px;
+    background: var(--gold);
+  }
+
+  .location__seal {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: var(--space-2);
+    padding: var(--space-6);
+    border: 1px solid var(--color-border);
+    color: var(--gold);
+    text-align: center;
+  }
+
+  .location__seal span {
+    font-family: var(--font-display-ar);
+    font-size: var(--fs-2xl);
+    color: var(--ivory);
+    line-height: 1.2;
+  }
+
+  .location__seal small {
+    font-family: var(--font-display-en);
+    font-size: 0.7rem;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+  }
+
+  .location__info {
+    display: grid;
+    gap: var(--space-4);
+    align-content: center;
+  }
+
+  .location__city {
+    color: var(--gold);
+    font-size: var(--fs-sm);
+    letter-spacing: 0.08em;
+  }
+
+  .location__meta {
+    display: grid;
+    gap: var(--space-3);
+    color: var(--color-text-soft);
+    font-size: var(--fs-sm);
+  }
+
+  .location__meta li {
+    display: flex;
+    gap: var(--space-3);
+    align-items: flex-start;
+  }
+
+  .location__meta :global(svg) {
+    flex-shrink: 0;
+    width: 1.05rem;
+    height: 1.05rem;
+    margin-top: 0.3rem;
+    color: var(--gold);
+  }
+
+  .location__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-border-subtle);
+  }
+
+  .location__pending {
+    flex: 1 1 100%;
+    color: var(--color-text-muted);
+    font-size: var(--fs-xs);
+  }
+
+  @media (min-width: 768px) {
+    .location__card {
+      grid-template-columns: 16rem 1fr;
+      gap: var(--space-8);
+      padding: var(--space-8);
+    }
+  }
+</style>
