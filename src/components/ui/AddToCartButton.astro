@@ -1,0 +1,24 @@
+---
+import Plus from '@lucide/astro/icons/plus';
+import { useTranslations } from '../../i18n/ui.js';
+
+interface Props {
+  item: { id: string; name: { ar: string; en: string } };
+  lang: 'ar' | 'en';
+  class?: string;
+}
+const { item, lang, class: className } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<button
+  type="button"
+  class:list={['add-btn', className]}
+  data-add-to-cart={item.id}
+  data-label={t('menu.add')}
+  data-label-added={t('menu.added')}
+  aria-label={t('menu.addAria', { name: item.name[lang] })}
+>
+  <Plus aria-hidden="true" />
+  <span data-add-label>{t('menu.add')}</span>
+</button>

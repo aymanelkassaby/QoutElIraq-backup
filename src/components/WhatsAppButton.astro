@@ -1,0 +1,99 @@
+---
+import BrandIcon from './ui/BrandIcon.astro';
+import { whatsappUrl } from '../data/siteConfig.js';
+import { useTranslations } from '../i18n/ui.js';
+
+interface Props {
+  lang: 'ar' | 'en';
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<a class="wa-float" href={whatsappUrl(t('wa.greeting'))} target="_blank" rel="noopener" aria-label={t('wa.float')}>
+  <BrandIcon name="whatsapp" size={28} />
+  <span class="wa-float__tip" aria-hidden="true">{t('wa.float')}</span>
+</a>
+
+<style>
+  /* Fixed bottom-left in both directions; the cart bar owns bottom-right. */
+  .wa-float {
+    position: fixed;
+    left: max(1rem, env(safe-area-inset-left));
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    z-index: var(--z-float);
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 50%;
+    background: var(--burgundy-700);
+    color: var(--color-whatsapp-icon);
+    box-shadow: var(--shadow-float);
+    transition:
+      transform var(--dur) var(--ease-out),
+      background-color var(--dur),
+      opacity var(--dur);
+  }
+
+  .wa-float::before {
+    content: '';
+    position: absolute;
+    inset: -5px;
+    border: 1px solid rgb(194 162 106 / 0.35);
+    border-radius: 50%;
+    animation: wa-pulse 3.2s var(--ease-out) infinite;
+    pointer-events: none;
+  }
+
+  .wa-float:hover {
+    transform: translateY(-3px) scale(1.04);
+    background: var(--burgundy-600);
+  }
+
+  .wa-float__tip {
+    position: absolute;
+    left: calc(100% + 0.75rem);
+    padding: 0.4rem 0.8rem;
+    background: var(--burgundy-950);
+    border: 1px solid var(--color-border);
+    color: var(--ivory);
+    font-size: var(--fs-xs);
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateX(-6px);
+    pointer-events: none;
+    transition:
+      opacity var(--dur-fast),
+      transform var(--dur-fast);
+  }
+
+  @media (hover: hover) {
+    .wa-float:hover .wa-float__tip,
+    .wa-float:focus-visible .wa-float__tip {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes wa-pulse {
+    0% {
+      transform: scale(0.92);
+      opacity: 0.9;
+    }
+    70%,
+    100% {
+      transform: scale(1.25);
+      opacity: 0;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .wa-float {
+      left: 1.5rem;
+      bottom: 1.5rem;
+      width: 3.75rem;
+      height: 3.75rem;
+    }
+  }
+</style>

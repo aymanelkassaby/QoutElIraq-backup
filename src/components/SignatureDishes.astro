@@ -1,0 +1,132 @@
+---
+import Media from './ui/Media.astro';
+import SectionHeading from './ui/SectionHeading.astro';
+import AddToCartButton from './ui/AddToCartButton.astro';
+import { signatureDishes } from '../data/menu.js';
+import { useTranslations, formatPrice } from '../i18n/ui.js';
+
+interface Props {
+  lang: 'ar' | 'en';
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<section class="section section--deep signature" id="signature" aria-labelledby="signature-title">
+  <div class="container">
+    <SectionHeading eyebrow={t('signature.eyebrow')} title={t('signature.title')} subtitle={t('signature.subtitle')} id="signature-title" />
+
+    <ol class="signature__list" role="list">
+      {
+        signatureDishes.map((dish, i) => (
+          <li class="sig" data-reveal>
+            <div class="sig__media">
+              <Media src={dish.image} alt={dish.name[lang]} lang={lang} ratio="5 / 4" sizes="(min-width: 960px) 50vw, 100vw" />
+            </div>
+            <div class="sig__body">
+              <span class="sig__num" aria-hidden="true">
+                {String(i + 1).padStart(2, '0')}
+              </span>
+              <h3 class="sig__name">{dish.name[lang]}</h3>
+              <p class="sig__alt" lang={lang === 'ar' ? 'en' : 'ar'}>
+                {dish.name[lang === 'ar' ? 'en' : 'ar']}
+              </p>
+              <p class="sig__desc">{dish.description[lang]}</p>
+              <div class="sig__foot">
+                <span class="price">{formatPrice(dish.price, lang)}</span>
+                <AddToCartButton item={dish} lang={lang} />
+              </div>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .signature__list {
+    display: grid;
+    gap: var(--space-9);
+  }
+
+  .sig {
+    display: grid;
+    gap: var(--space-6);
+    align-items: center;
+  }
+
+  .sig__media {
+    position: relative;
+  }
+
+  .sig__media::before {
+    content: '';
+    position: absolute;
+    inset: 18px -18px -18px 18px;
+    border: 1px solid var(--color-border);
+    pointer-events: none;
+  }
+
+  [dir='rtl'] .sig__media::before {
+    inset: 18px 18px -18px -18px;
+  }
+
+  .sig__media :global(.media) {
+    position: relative;
+  }
+
+  .sig__body {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-3);
+  }
+
+  .sig__num {
+    font-family: var(--font-display-en);
+    font-size: var(--fs-2xl);
+    font-style: italic;
+    color: var(--gold);
+    line-height: 1;
+  }
+
+  .sig__name {
+    font-size: var(--fs-3xl);
+  }
+
+  .sig__alt {
+    margin-top: calc(-1 * var(--space-2));
+    color: var(--gold);
+    font-family: var(--font-display-en);
+    font-size: var(--fs-lg);
+    font-style: italic;
+  }
+
+  .sig__alt:lang(ar) {
+    font-family: var(--font-display-ar);
+    font-style: normal;
+  }
+
+  .sig__desc {
+    max-width: 30rem;
+    color: var(--color-text-soft);
+  }
+
+  .sig__foot {
+    display: flex;
+    align-items: center;
+    gap: var(--space-5);
+    margin-top: var(--space-3);
+  }
+
+  @media (min-width: 960px) {
+    .sig {
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: var(--space-9);
+    }
+
+    .sig:nth-child(even) .sig__media {
+      order: 2;
+    }
+  }
+</style>

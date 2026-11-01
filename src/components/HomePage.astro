@@ -1,0 +1,32 @@
+---
+/** Full landing page, shared by the Arabic (/) and English (/en/) routes. */
+import MainLayout from '../layouts/MainLayout.astro';
+import Hero from './Hero.astro';
+import About from './About.astro';
+import SignatureDishes from './SignatureDishes.astro';
+import Menu from './Menu.astro';
+import BestSellers from './BestSellers.astro';
+import ChefRecommendations from './ChefRecommendations.astro';
+import Gallery from './Gallery.astro';
+import Branches from './Branches.astro';
+import Reviews from './Reviews.astro';
+import Instagram from './Instagram.astro';
+
+interface Props {
+  lang: 'ar' | 'en';
+}
+const { lang } = Astro.props;
+---
+
+<MainLayout lang={lang}>
+  <Hero lang={lang} />
+  <About lang={lang} />
+  <SignatureDishes lang={lang} />
+  <Menu lang={lang} />
+  <BestSellers lang={lang} />
+  <ChefRecommendations lang={lang} />
+  <Gallery lang={lang} />
+  <Branches lang={lang} />
+  <Reviews lang={lang} />
+  <Instagram lang={lang} />
+</MainLayout>

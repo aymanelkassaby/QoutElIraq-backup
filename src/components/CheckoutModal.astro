@@ -1,0 +1,397 @@
+---
+import X from '@lucide/astro/icons/x';
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+import ArrowLeft from '@lucide/astro/icons/arrow-left';
+import CircleCheckBig from '@lucide/astro/icons/circle-check-big';
+import BrandIcon from './ui/BrandIcon.astro';
+import { useTranslations } from '../i18n/ui.js';
+
+interface Props {
+  lang: 'ar' | 'en';
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+// Arrows that point "forward" / "back" in the reading direction
+const Forward = lang === 'ar' ? ArrowLeft : ArrowRight;
+const Backward = lang === 'ar' ? ArrowRight : ArrowLeft;
+---
+
+<dialog class="modal" id="checkout-modal" aria-labelledby="checkout-title" data-checkout>
+  <div class="modal__panel">
+    <header class="modal__head">
+      <h2 id="checkout-title">{t('checkout.title')}</h2>
+      <button type="button" class="icon-btn" data-checkout-close aria-label={t('checkout.close')}>
+        <X aria-hidden="true" />
+      </button>
+    </header>
+
+    <ol class="stepper" role="list" data-stepper>
+      <li class="stepper__step is-current" data-stepper-step="1">
+        <span class="stepper__dot">1</span>
+        <span>{t('checkout.step1')}</span>
+      </li>
+      <li class="stepper__line" aria-hidden="true"></li>
+      <li class="stepper__step" data-stepper-step="2">
+        <span class="stepper__dot">2</span>
+        <span>{t('checkout.step2')}</span>
+      </li>
+    </ol>
+
+    <!-- Step 1 — Order review -->
+    <section class="modal__step" data-step="1" aria-label={t('checkout.step1')}>
+      <div class="modal__body">
+        <ul class="cart-lines" role="list" data-checkout-lines></ul>
+        <p class="modal__empty" data-checkout-empty hidden>{t('cart.empty')}</p>
+      </div>
+      <footer class="modal__foot">
+        <dl class="totals">
+          <div>
+            <dt>{t('cart.subtotal')}</dt>
+            <dd data-cart-subtotal></dd>
+          </div>
+          <div>
+            <dt>{t('cart.delivery')}</dt>
+            <dd data-cart-delivery></dd>
+          </div>
+          <div class="totals__grand">
+            <dt>{t('cart.total')}</dt>
+            <dd data-cart-total></dd>
+          </div>
+        </dl>
+        <div class="modal__actions">
+          <button type="button" class="btn btn--gold" data-step-next>
+            {t('checkout.next')}
+            <Forward aria-hidden="true" />
+          </button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- Step 2 — Customer information -->
+    <form class="modal__step" data-step="2" data-checkout-form novalidate hidden aria-label={t('checkout.step2')}>
+      <div class="modal__body modal__form">
+        <div class="field">
+          <label for="co-name">{t('checkout.name')} <span class="req" aria-hidden="true">*</span></label>
+          <input
+            class="input"
+            id="co-name"
+            name="name"
+            type="text"
+            autocomplete="name"
+            required
+            minlength="2"
+            maxlength="80"
+            aria-describedby="co-name-err"
+            data-error={t('checkout.err.name')}
+          />
+          <p class="field-error" id="co-name-err" role="alert"></p>
+        </div>
+
+        <div class="field">
+          <label for="co-phone">{t('checkout.phone')} <span class="req" aria-hidden="true">*</span></label>
+          <input
+            class="input"
+            id="co-phone"
+            name="phone"
+            type="tel"
+            inputmode="tel"
+            autocomplete="tel"
+            dir="ltr"
+            required
+            maxlength="20"
+            placeholder={t('checkout.phoneHint')}
+            aria-describedby="co-phone-err"
+            data-error={t('checkout.err.phone')}
+          />
+          <p class="field-error" id="co-phone-err" role="alert"></p>
+        </div>
+
+        <div class="field">
+          <label for="co-address">{t('checkout.address')} <span class="req" aria-hidden="true">*</span></label>
+          <textarea
+            class="input"
+            id="co-address"
+            name="address"
+            autocomplete="street-address"
+            required
+            minlength="8"
+            maxlength="300"
+            rows="2"
+            placeholder={t('checkout.addressHint')}
+            aria-describedby="co-address-err"
+            data-error={t('checkout.err.address')}></textarea>
+          <p class="field-error" id="co-address-err" role="alert"></p>
+        </div>
+
+        <div class="field">
+          <label for="co-notes">{t('checkout.notes')} <span class="optional">{t('checkout.optional')}</span></label>
+          <textarea class="input" id="co-notes" name="notes" maxlength="500" rows="2"></textarea>
+        </div>
+
+        <p class="modal__summary">
+          <span>{t('cart.total')}</span>
+          <strong data-cart-total></strong>
+        </p>
+      </div>
+      <footer class="modal__foot">
+        <div class="modal__actions modal__actions--split">
+          <button type="button" class="btn btn--outline" data-step-back>
+            <Backward aria-hidden="true" />
+            {t('checkout.back')}
+          </button>
+          <button type="submit" class="btn btn--gold">
+            <BrandIcon name="whatsapp" size={18} />
+            {t('checkout.confirm')}
+          </button>
+        </div>
+      </footer>
+    </form>
+
+    <!-- Step 3 — Hand-off to WhatsApp -->
+    <section class="modal__step modal__done" data-step="3" hidden aria-live="polite">
+      <CircleCheckBig aria-hidden="true" class="modal__done-icon" />
+      <h3>{t('checkout.done.title')}</h3>
+      <p>{t('checkout.done.text')}</p>
+      <div class="modal__done-actions">
+        <a class="btn btn--outline" href="#" target="_blank" rel="noopener" data-wa-reopen>
+          <BrandIcon name="whatsapp" size={18} />
+          {t('checkout.done.reopen')}
+        </a>
+        <button type="button" class="btn btn--gold" data-checkout-finish>{t('checkout.done.clear')}</button>
+        <button type="button" class="modal__link" data-checkout-close>{t('checkout.done.keep')}</button>
+      </div>
+    </section>
+  </div>
+</dialog>
+
+<script>
+  import '../scripts/checkout.js';
+</script>
+
+<style is:global>
+  dialog.modal {
+    width: min(100% - 2rem, 34rem);
+    margin: auto;
+    max-height: min(92dvh, 52rem);
+  }
+
+  dialog.modal[open] {
+    display: flex;
+    animation: modal-in 420ms var(--ease-out);
+  }
+
+  @keyframes modal-in {
+    from {
+      opacity: 0;
+      transform: translateY(18px) scale(0.98);
+    }
+  }
+
+  .modal__panel {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-height: inherit;
+    background: var(--burgundy-900);
+    border: 1px solid var(--color-border-strong);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .modal__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-4) var(--space-5);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .modal__head h2 {
+    font-size: var(--fs-xl);
+  }
+
+  .stepper {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-5);
+    background: var(--burgundy-950);
+    font-size: var(--fs-sm);
+    color: var(--color-text-muted);
+  }
+
+  .stepper__step {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    white-space: nowrap;
+    transition: color var(--dur);
+  }
+
+  .stepper__dot {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 50%;
+    font-size: var(--fs-xs);
+    transition:
+      background-color var(--dur),
+      color var(--dur);
+  }
+
+  .stepper__step.is-current,
+  .stepper__step.is-done {
+    color: var(--ivory);
+  }
+
+  .stepper__step.is-current .stepper__dot,
+  .stepper__step.is-done .stepper__dot {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: var(--burgundy-950);
+  }
+
+  .stepper__line {
+    flex: 1;
+    height: 1px;
+    background: var(--color-border);
+  }
+
+  .modal__step {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    flex: 1;
+  }
+
+  .modal__step[hidden] {
+    display: none;
+  }
+
+  .modal__body {
+    flex: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--space-2) var(--space-5) var(--space-4);
+  }
+
+  .modal__form {
+    display: grid;
+    gap: var(--space-4);
+    padding-top: var(--space-5);
+    align-content: start;
+  }
+
+  .modal__empty {
+    padding: var(--space-7) 0;
+    text-align: center;
+    color: var(--color-text-muted);
+  }
+
+  .modal__summary {
+    display: flex;
+    justify-content: space-between;
+    padding: var(--space-3) var(--space-4);
+    background: var(--gold-faint);
+    border: 1px solid var(--color-border);
+    font-size: var(--fs-sm);
+  }
+
+  .modal__summary strong {
+    color: var(--gold-light);
+    font-family: var(--font-display-en);
+    font-size: var(--fs-lg);
+  }
+
+  .modal__foot {
+    display: grid;
+    gap: var(--space-4);
+    padding: var(--space-4) var(--space-5) var(--space-5);
+    background: var(--burgundy-950);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .modal__actions {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .modal__actions .btn {
+    flex: 1;
+  }
+
+  .modal__actions--split {
+    gap: var(--space-3);
+  }
+
+  .modal__actions--split .btn:first-child {
+    flex: 0 0 auto;
+  }
+
+  .modal__done {
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-7) var(--space-6);
+    text-align: center;
+    overflow-y: auto;
+  }
+
+  .modal__done-icon {
+    width: 3.25rem;
+    height: 3.25rem;
+    color: var(--gold);
+    stroke-width: 1.3;
+  }
+
+  .modal__done h3 {
+    font-size: var(--fs-2xl);
+  }
+
+  .modal__done p {
+    max-width: 26rem;
+    color: var(--color-text-soft);
+  }
+
+  .modal__done-actions {
+    display: grid;
+    gap: var(--space-3);
+    width: 100%;
+    max-width: 22rem;
+    margin-top: var(--space-3);
+  }
+
+  .modal__link {
+    padding: var(--space-2);
+    color: var(--color-text-muted);
+    font-size: var(--fs-sm);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  @media (max-width: 479px) {
+    dialog.modal {
+      width: 100%;
+      max-height: 100dvh;
+      height: 100dvh;
+      margin: 0;
+    }
+
+    .modal__panel {
+      height: 100%;
+      border: 0;
+    }
+
+    .stepper__step span:last-child {
+      font-size: var(--fs-xs);
+    }
+
+    .modal__actions--split {
+      flex-direction: column-reverse;
+    }
+
+    .modal__foot {
+      padding-bottom: calc(var(--space-5) + env(safe-area-inset-bottom));
+    }
+  }
+</style>

@@ -1,0 +1,149 @@
+---
+import ScrollText from '@lucide/astro/icons/scroll-text';
+import Flame from '@lucide/astro/icons/flame';
+import HandHeart from '@lucide/astro/icons/hand-heart';
+import Media from './ui/Media.astro';
+import SectionHeading from './ui/SectionHeading.astro';
+import { siteConfig } from '../data/siteConfig.js';
+import { useTranslations } from '../i18n/ui.js';
+
+interface Props {
+  lang: 'ar' | 'en';
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const pillars = [
+  { icon: ScrollText, title: t('about.pillar1.title'), text: t('about.pillar1.text') },
+  { icon: Flame, title: t('about.pillar2.title'), text: t('about.pillar2.text') },
+  { icon: HandHeart, title: t('about.pillar3.title'), text: t('about.pillar3.text') },
+];
+---
+
+<section class="section about" id="about" aria-labelledby="about-title">
+  <div class="container about__grid">
+    <div class="about__visual" data-reveal>
+      <Media
+        src={siteConfig.images.about}
+        alt={lang === 'ar' ? 'مطبخ قوت العراق' : 'The Qout Al Iraq kitchen'}
+        lang={lang}
+        ratio="4 / 5"
+        arch
+        sizes="(min-width: 960px) 40vw, 90vw"
+      />
+      <div class="about__inset">
+        <Media src={null} alt={lang === 'ar' ? 'خبز التنور' : 'Tannour bread'} lang={lang} ratio="1 / 1" />
+      </div>
+    </div>
+
+    <div class="about__content">
+      <SectionHeading eyebrow={t('about.eyebrow')} title={t('about.title')} id="about-title" align="start" />
+      <div class="about__text" data-reveal>
+        <p>{t('about.p1')}</p>
+        <p class="placeholder-text">{t('about.p2')}</p>
+      </div>
+
+      <ul class="about__pillars" role="list">
+        {
+          pillars.map((p, i) => (
+            <li data-reveal style={`--reveal-delay:${i * 120}ms`}>
+              <p.icon aria-hidden="true" />
+              <div>
+                <h3>{p.title}</h3>
+                <p>{p.text}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .about__grid {
+    display: grid;
+    gap: var(--space-8);
+    align-items: center;
+  }
+
+  .about__visual {
+    position: relative;
+    width: min(100%, 30rem);
+    margin-inline: auto;
+    padding-bottom: var(--space-7);
+    padding-inline-end: var(--space-7);
+  }
+
+  .about__inset {
+    position: absolute;
+    inset-inline-end: 0;
+    bottom: 0;
+    width: 46%;
+    padding: 8px;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-md);
+  }
+
+  .about__content :global(.section-head) {
+    margin-bottom: var(--space-5);
+  }
+
+  .about__text {
+    display: grid;
+    gap: var(--space-4);
+    color: var(--color-text-soft);
+    font-size: var(--fs-md);
+  }
+
+  .about__pillars {
+    display: grid;
+    gap: var(--space-5);
+    margin-top: var(--space-7);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .about__pillars li {
+    display: flex;
+    gap: var(--space-4);
+    align-items: flex-start;
+  }
+
+  .about__pillars li > :global(svg) {
+    flex-shrink: 0;
+    width: 1.6rem;
+    height: 1.6rem;
+    color: var(--gold);
+    stroke-width: 1.4;
+    margin-top: 0.2rem;
+  }
+
+  .about__pillars h3 {
+    font-size: var(--fs-lg);
+    margin-bottom: 0.15rem;
+  }
+
+  .about__pillars p {
+    color: var(--color-text-muted);
+    font-size: var(--fs-sm);
+  }
+
+  @media (min-width: 640px) {
+    .about__pillars {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .about__pillars li {
+      flex-direction: column;
+    }
+  }
+
+  @media (min-width: 960px) {
+    .about__grid {
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: var(--space-10);
+    }
+  }
+</style>

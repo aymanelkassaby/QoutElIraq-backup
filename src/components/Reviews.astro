@@ -1,0 +1,116 @@
+---
+import Star from '@lucide/astro/icons/star';
+import Quote from '@lucide/astro/icons/quote';
+import SectionHeading from './ui/SectionHeading.astro';
+import { siteConfig } from '../data/siteConfig.js';
+import { useTranslations } from '../i18n/ui.js';
+
+interface Props {
+  lang: 'ar' | 'en';
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<section class="section reviews" id="reviews" aria-labelledby="reviews-title">
+  <div class="container">
+    <SectionHeading eyebrow={t('reviews.eyebrow')} title={t('reviews.title')} id="reviews-title" />
+
+    <ul class="reviews__grid" role="list">
+      {
+        siteConfig.reviews.map((r, i) => (
+          <li data-reveal style={`--reveal-delay:${i * 120}ms`}>
+            <figure class="review">
+              <Quote class="review__mark" aria-hidden="true" />
+              {r.placeholder && <span class="tag review__tag">{t('reviews.placeholder')}</span>}
+              <div class="review__stars" role="img" aria-label={lang === 'ar' ? `${r.rating} من 5` : `${r.rating} out of 5`}>
+                {Array.from({ length: 5 }, (_, s) => (
+                  <Star aria-hidden="true" class={s < r.rating ? 'is-on' : undefined} />
+                ))}
+              </div>
+              <blockquote class:list={['review__quote', { 'placeholder-text': r.placeholder }]}>
+                <p>{r.quote[lang]}</p>
+              </blockquote>
+              <figcaption class="review__author">
+                <span>{r.author[lang]}</span>
+                <small>{r.source[lang]}</small>
+              </figcaption>
+            </figure>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .reviews__grid {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .review {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    height: 100%;
+    padding: var(--space-7) var(--space-6) var(--space-6);
+    border: var(--border-hairline);
+    background: linear-gradient(180deg, var(--color-surface), transparent);
+  }
+
+  .review :global(.review__mark) {
+    position: absolute;
+    top: var(--space-5);
+    inset-inline-end: var(--space-5);
+    width: 2.5rem;
+    height: 2.5rem;
+    color: var(--gold);
+    opacity: 0.25;
+  }
+
+  .review__tag {
+    align-self: flex-start;
+  }
+
+  .review__stars {
+    display: flex;
+    gap: 3px;
+  }
+
+  .review__stars :global(svg) {
+    width: 0.95rem;
+    height: 0.95rem;
+    color: var(--color-border-strong);
+  }
+
+  .review__stars :global(svg.is-on) {
+    color: var(--gold);
+    fill: var(--gold);
+  }
+
+  .review__quote {
+    flex: 1;
+    font-family: var(--font-display);
+    font-size: var(--fs-lg);
+    line-height: 1.6;
+  }
+
+  .review__author {
+    display: grid;
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-border-subtle);
+  }
+
+  .review__author small {
+    color: var(--color-text-muted);
+    font-size: var(--fs-xs);
+  }
+
+  @media (min-width: 768px) {
+    .reviews__grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>

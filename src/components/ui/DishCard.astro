@@ -1,0 +1,105 @@
+---
+/** Compact dish card used by Best Sellers and Chef Recommendations. */
+import Media from './Media.astro';
+import AddToCartButton from './AddToCartButton.astro';
+import { categories } from '../../data/menu.js';
+import { formatPrice } from '../../i18n/ui.js';
+
+interface Props {
+  item: any;
+  lang: 'ar' | 'en';
+  badge?: string;
+}
+const { item, lang, badge } = Astro.props;
+const category = categories.find((c) => c.id === item.category);
+---
+
+<article class="dish-card">
+  <div class="dish-card__media">
+    <Media src={item.image} alt={item.name[lang]} lang={lang} ratio="4 / 3" sizes="(min-width: 1024px) 25vw, 80vw" />
+    {badge && <span class="dish-card__badge">{badge}</span>}
+  </div>
+  <div class="dish-card__body">
+    {category && <p class="dish-card__cat">{category.name[lang]}</p>}
+    <h3 class="dish-card__name">{item.name[lang]}</h3>
+    <p class="dish-card__desc">{item.description[lang]}</p>
+    <div class="dish-card__foot">
+      <span class="price">{formatPrice(item.price, lang)}</span>
+      <AddToCartButton item={item} lang={lang} />
+    </div>
+  </div>
+</article>
+
+<style>
+  .dish-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: var(--color-surface);
+    border: var(--border-hairline);
+    transition:
+      border-color var(--dur) var(--ease-out),
+      transform var(--dur) var(--ease-out);
+  }
+
+  .dish-card:hover {
+    border-color: var(--color-border-strong);
+    transform: translateY(-4px);
+  }
+
+  .dish-card:hover :global(img) {
+    transform: scale(1.04);
+  }
+
+  .dish-card__media {
+    position: relative;
+  }
+
+  .dish-card__badge {
+    position: absolute;
+    inset-block-start: var(--space-3);
+    inset-inline-start: var(--space-3);
+    padding: 0.2rem 0.7rem;
+    background: var(--gold);
+    color: var(--burgundy-950);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-medium);
+    letter-spacing: 0.06em;
+  }
+
+  .dish-card__body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: var(--space-2);
+    padding: var(--space-5);
+  }
+
+  .dish-card__cat {
+    color: var(--color-accent);
+    font-size: var(--fs-xs);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .dish-card__name {
+    font-size: var(--fs-xl);
+  }
+
+  .dish-card__desc {
+    flex: 1;
+    color: var(--color-text-muted);
+    font-size: var(--fs-sm);
+    line-height: 1.7;
+  }
+
+  .dish-card__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-top: var(--space-3);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-border-subtle);
+  }
+</style>

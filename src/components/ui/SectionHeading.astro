@@ -1,0 +1,18 @@
+---
+interface Props {
+  eyebrow?: string;
+  title: string;
+  subtitle?: string;
+  id?: string;
+  align?: 'center' | 'start';
+  level?: 'h1' | 'h2';
+}
+const { eyebrow, title, subtitle, id, align = 'center', level = 'h2' } = Astro.props;
+const Tag = level;
+---
+
+<header class:list={['section-head', { 'section-head--start': align === 'start' }]} data-reveal>
+  {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+  <Tag class="section-title" id={id} set:html={title} />
+  {subtitle && <p class="section-subtitle">{subtitle}</p>}
+</header>

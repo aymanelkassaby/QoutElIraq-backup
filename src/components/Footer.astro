@@ -1,0 +1,287 @@
+---
+import Phone from '@lucide/astro/icons/phone';
+import Mail from '@lucide/astro/icons/mail';
+import Clock from '@lucide/astro/icons/clock';
+import MapPin from '@lucide/astro/icons/map-pin';
+import BrandIcon from './ui/BrandIcon.astro';
+import Star from './ui/Star.astro';
+import { siteConfig, whatsappUrl } from '../data/siteConfig.js';
+import { useTranslations } from '../i18n/ui.js';
+
+interface Props {
+  lang: 'ar' | 'en';
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const { contact, social } = siteConfig;
+
+const nav = [
+  { href: '#about', label: t('nav.about') },
+  { href: '#signature', label: t('nav.signature') },
+  { href: '#menu', label: t('nav.menu') },
+  { href: '#gallery', label: t('nav.gallery') },
+  { href: '#branches', label: t('nav.branches') },
+  { href: '#reviews', label: t('nav.reviews') },
+];
+
+const socials = [
+  { name: 'instagram', url: social.instagram.url, label: 'Instagram' },
+  { name: 'tiktok', url: social.tiktok, label: 'TikTok' },
+  { name: 'snapchat', url: social.snapchat, label: 'Snapchat' },
+  { name: 'x', url: social.x, label: 'X' },
+].filter((s) => s.url) as { name: 'instagram' | 'tiktok' | 'snapchat' | 'x'; url: string; label: string }[];
+
+const year = new Date().getFullYear();
+---
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer__top">
+      <div class="footer__brand">
+        <a class="footer__logo" href={lang === 'ar' ? '/' : '/en/'}>
+          <Star size={26} />
+          <span>
+            <strong>{siteConfig.name.ar}</strong>
+            <small>{siteConfig.name.en}</small>
+          </span>
+        </a>
+        <p>{t('footer.about')}</p>
+        <ul class="footer__social" role="list">
+          <li>
+            <a href={whatsappUrl(t('wa.greeting'))} target="_blank" rel="noopener" aria-label="WhatsApp">
+              <BrandIcon name="whatsapp" size={18} />
+            </a>
+          </li>
+          {
+            socials.map((s) => (
+              <li>
+                <a href={s.url} target="_blank" rel="noopener" aria-label={s.label}>
+                  <BrandIcon name={s.name} size={18} />
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <nav class="footer__col" aria-labelledby="footer-explore">
+        <h2 id="footer-explore">{t('footer.explore')}</h2>
+        <ul role="list">
+          {
+            nav.map((l) => (
+              <li>
+                <a href={l.href}>{l.label}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <div class="footer__col">
+        <h2>{t('footer.contact')}</h2>
+        <ul role="list" class="footer__contact">
+          <li>
+            <Phone aria-hidden="true" />
+            {
+              contact.phone ? (
+                <a href={`tel:${contact.phone.replace(/\s/g, '')}`} dir="ltr">
+                  {contact.phone}
+                </a>
+              ) : (
+                <span class="placeholder-text">{t('footer.phonePending')}</span>
+              )
+            }
+          </li>
+          <li>
+            <Mail aria-hidden="true" />
+            {contact.email ? <a href={`mailto:${contact.email}`}>{contact.email}</a> : <span class="placeholder-text">{t('footer.emailPending')}</span>}
+          </li>
+          <li>
+            <Clock aria-hidden="true" />
+            <span class="placeholder-text">{siteConfig.hours[lang]}</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="footer__col">
+        <h2>{t('footer.branches')}</h2>
+        <ul role="list" class="footer__contact">
+          {
+            siteConfig.branches.map((b) => (
+              <li>
+                <MapPin aria-hidden="true" />
+                <span class:list={{ 'placeholder-text': b.placeholder }}>
+                  {b.name[lang]} — {b.city[lang]}
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer__bottom">
+      <p>© {year} {siteConfig.name[lang]}. {t('footer.rights')}</p>
+      <p class="footer__ornament" aria-hidden="true"><Star size={12} /></p>
+      <p>{siteConfig.tagline[lang]}</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    padding-block: var(--space-9) var(--space-6);
+    padding-bottom: calc(var(--space-6) + env(safe-area-inset-bottom));
+    background: var(--burgundy-950);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .footer__top {
+    display: grid;
+    gap: var(--space-7);
+  }
+
+  .footer__brand {
+    display: grid;
+    gap: var(--space-4);
+    max-width: 22rem;
+  }
+
+  .footer__brand > p {
+    color: var(--color-text-muted);
+    font-size: var(--fs-sm);
+  }
+
+  .footer__logo {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--gold);
+  }
+
+  .footer__logo span {
+    display: grid;
+    line-height: 1.15;
+  }
+
+  .footer__logo strong {
+    font-family: var(--font-display-ar);
+    font-size: 1.75rem;
+    color: var(--ivory);
+  }
+
+  .footer__logo small {
+    font-family: var(--font-display-en);
+    font-size: 0.7rem;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+  }
+
+  .footer__social {
+    display: flex;
+    gap: var(--space-2);
+  }
+
+  .footer__social a {
+    display: grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    border: 1px solid var(--color-border);
+    border-radius: 50%;
+    color: var(--color-text-soft);
+    transition:
+      color var(--dur-fast),
+      border-color var(--dur-fast),
+      background-color var(--dur-fast);
+  }
+
+  .footer__social a:hover {
+    color: var(--burgundy-950);
+    background: var(--gold);
+    border-color: var(--gold);
+  }
+
+  .footer__col h2 {
+    margin-bottom: var(--space-4);
+    color: var(--gold);
+    font-family: var(--font-body);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-medium);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  :lang(ar) .footer__col h2 {
+    font-size: var(--fs-sm);
+    letter-spacing: 0;
+  }
+
+  .footer__col ul {
+    display: grid;
+    gap: var(--space-3);
+    font-size: var(--fs-sm);
+    color: var(--color-text-soft);
+  }
+
+  .footer__col a {
+    transition: color var(--dur-fast);
+  }
+
+  .footer__col a:hover {
+    color: var(--gold-light);
+  }
+
+  .footer__contact li {
+    display: flex;
+    gap: var(--space-3);
+    align-items: flex-start;
+  }
+
+  .footer__contact :global(svg) {
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
+    margin-top: 0.3rem;
+    color: var(--gold);
+  }
+
+  .footer__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-top: var(--space-8);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--color-border-subtle);
+    color: var(--color-text-muted);
+    font-size: var(--fs-xs);
+  }
+
+  .footer__ornament {
+    color: var(--gold);
+  }
+
+  @media (max-width: 639px) {
+    .footer__bottom {
+      flex-direction: column;
+      text-align: center;
+      /* keep clear of floating buttons */
+      padding-bottom: var(--space-8);
+    }
+  }
+
+  @media (min-width: 640px) {
+    .footer__top {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .footer__top {
+      grid-template-columns: 1.6fr 1fr 1.2fr 1.2fr;
+      gap: var(--space-8);
+    }
+  }
+</style>

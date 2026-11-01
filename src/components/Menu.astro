@@ -1,0 +1,249 @@
+---
+import SectionHeading from './ui/SectionHeading.astro';
+import AddToCartButton from './ui/AddToCartButton.astro';
+import Star from './ui/Star.astro';
+import { categories, menuItems } from '../data/menu.js';
+import { useTranslations, formatPrice } from '../i18n/ui.js';
+
+interface Props {
+  lang: 'ar' | 'en';
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const groups = categories
+  .map((c) => ({ ...c, items: menuItems.filter((i) => i.category === c.id) }))
+  .filter((g) => g.items.length);
+---
+
+<section class="section section--raised menu" id="menu" aria-labelledby="menu-title">
+  <div class="container">
+    <SectionHeading eyebrow={t('menu.eyebrow')} title={t('menu.title')} subtitle={t('menu.subtitle')} id="menu-title" />
+
+    <div class="menu__filters" role="toolbar" aria-label={t('menu.categories')} data-menu-filters>
+      <button type="button" class="chip" aria-pressed="true" data-filter="all">{t('menu.all')}</button>
+      {
+        groups.map((g) => (
+          <button type="button" class="chip" aria-pressed="false" data-filter={g.id}>
+            {g.name[lang]}
+          </button>
+        ))
+      }
+    </div>
+
+    <div class="menu__groups" data-menu-groups aria-live="polite">
+      {
+        groups.map((g) => (
+          <section class="menu-group" data-category={g.id} aria-labelledby={`cat-${g.id}`}>
+            <h3 class="menu-group__title" id={`cat-${g.id}`}>
+              <Star size={14} />
+              <span>{g.name[lang]}</span>
+            </h3>
+            <ul class="menu-group__items" role="list">
+              {g.items.map((item) => (
+                <li class="menu-item">
+                  <div class="menu-item__head">
+                    <h4 class="menu-item__name">{item.name[lang]}</h4>
+                    <span class="menu-item__leader" aria-hidden="true" />
+                    <span class="price">{formatPrice(item.price, lang)}</span>
+                  </div>
+                  <p class="menu-item__desc">{item.description[lang]}</p>
+                  <div class="menu-item__actions">
+                    {(item.signature || item.chefPick) && (
+                      <span class="tag">{item.signature ? t('nav.signature') : t('chef.title')}</span>
+                    )}
+                    <span class="menu-item__qty" data-qty-for={item.id} data-template={t('menu.inCart')} hidden />
+                    <AddToCartButton item={item} lang={lang} class="menu-item__add" />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<script>
+  const toolbar = document.querySelector<HTMLElement>('[data-menu-filters]');
+  const groups = document.querySelectorAll<HTMLElement>('[data-menu-groups] [data-category]');
+
+  toolbar?.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-filter]');
+    if (!btn) return;
+    const filter = btn.dataset.filter;
+    toolbar.querySelectorAll('[data-filter]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+    groups.forEach((g) => {
+      g.hidden = filter !== 'all' && g.dataset.category !== filter;
+    });
+    btn.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+  });
+
+  // Arrow-key navigation inside the filter toolbar
+  toolbar?.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    const buttons = [...toolbar.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+    const idx = buttons.indexOf(document.activeElement as HTMLButtonElement);
+    if (idx < 0) return;
+    const rtl = document.documentElement.dir === 'rtl';
+    const step = (e.key === 'ArrowRight') !== rtl ? 1 : -1;
+    buttons[(idx + step + buttons.length) % buttons.length].focus();
+    e.preventDefault();
+  });
+</script>
+
+<style>
+  .menu__filters {
+    display: flex;
+    gap: var(--space-2);
+    margin-bottom: var(--space-8);
+    padding-bottom: var(--space-2);
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+    justify-content: flex-start;
+    mask-image: linear-gradient(to right, transparent, #000 1rem, #000 calc(100% - 1rem), transparent);
+  }
+
+  .menu__filters::-webkit-scrollbar {
+    display: none;
+  }
+
+  .chip {
+    flex-shrink: 0;
+    scroll-snap-align: center;
+    padding: 0.6rem 1.35rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xs);
+    color: var(--color-text-soft);
+    font-size: var(--fs-sm);
+    transition:
+      background-color var(--dur-fast),
+      color var(--dur-fast),
+      border-color var(--dur-fast);
+  }
+
+  .chip:first-child {
+    margin-inline-start: 1rem;
+  }
+
+  .chip:last-child {
+    margin-inline-end: 1rem;
+  }
+
+  .chip:hover {
+    border-color: var(--gold);
+    color: var(--ivory);
+  }
+
+  .chip[aria-pressed='true'] {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: var(--burgundy-950);
+  }
+
+  .menu__groups {
+    display: grid;
+    gap: var(--space-8);
+  }
+
+  .menu-group[hidden] {
+    display: none;
+  }
+
+  .menu-group {
+    animation: fade 500ms var(--ease-out);
+  }
+
+  @keyframes fade {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+
+  .menu-group__title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-bottom: var(--space-5);
+    padding-bottom: var(--space-4);
+    border-bottom: 1px solid var(--color-border);
+    color: var(--gold-light);
+    font-size: var(--fs-2xl);
+  }
+
+  .menu-group__title :global(svg) {
+    color: var(--gold);
+  }
+
+  .menu-group__items {
+    display: grid;
+    column-gap: var(--space-9);
+  }
+
+  .menu-item {
+    display: grid;
+    gap: var(--space-2);
+    padding-block: var(--space-5);
+    border-bottom: 1px solid var(--color-border-subtle);
+  }
+
+  .menu-item__head {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+  }
+
+  .menu-item__name {
+    font-size: var(--fs-xl);
+    color: var(--ivory);
+  }
+
+  .menu-item__leader {
+    flex: 1;
+    min-width: 1.5rem;
+    border-bottom: 1px dotted var(--color-border-strong);
+    transform: translateY(-0.3em);
+  }
+
+  .menu-item__desc {
+    max-width: 34rem;
+    color: var(--color-text-muted);
+    font-size: var(--fs-sm);
+    line-height: 1.75;
+  }
+
+  .menu-item__actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-3);
+    margin-top: var(--space-1);
+  }
+
+  .menu-item__actions .tag {
+    margin-inline-end: auto;
+  }
+
+  .menu-item__qty {
+    color: var(--gold);
+    font-size: var(--fs-xs);
+  }
+
+  .menu-item__qty[hidden] {
+    display: none;
+  }
+
+  @media (min-width: 900px) {
+    .menu__filters {
+      justify-content: center;
+      mask-image: none;
+    }
+
+    .menu-group__items {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>
