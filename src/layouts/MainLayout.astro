@@ -6,15 +6,17 @@ import Cart from '../components/Cart.astro';
 import CheckoutModal from '../components/CheckoutModal.astro';
 import WhatsAppButton from '../components/WhatsAppButton.astro';
 import { siteConfig } from '../data/siteConfig.js';
-import { locales, useTranslations } from '../i18n/ui.js';
+import { locales, useTranslations, pagePath } from '../i18n/ui.js';
 
 interface Props {
   lang: 'ar' | 'en';
   title?: string;
   description?: string;
+  /** Which page this is — drives hreflang alternates, the language switch and nav links. */
+  page?: 'home' | 'menu';
 }
 
-const { lang } = Astro.props;
+const { lang, page = 'home' } = Astro.props;
 const t = useTranslations(lang);
 const locale = locales[lang];
 const title = Astro.props.title ?? t('meta.title');
@@ -22,7 +24,7 @@ const description = Astro.props.description ?? t('meta.description');
 
 const site = Astro.site ?? new URL(siteConfig.siteUrl);
 const canonical = new URL(Astro.url.pathname, site).href;
-const altUrls = Object.fromEntries(Object.entries(locales).map(([code, l]) => [code, new URL(l.path, site).href]));
+const altUrls = Object.fromEntries(Object.keys(locales).map((code) => [code, new URL(pagePath(code, page), site).href]));
 const ogImage = siteConfig.images.ogImage ? new URL(siteConfig.images.ogImage, site).href : null;
 
 // Structured data — only facts that are actually configured are emitted.
@@ -52,7 +54,10 @@ const jsonLd = {
     {Object.entries(altUrls).map(([code, href]) => <link rel="alternate" hreflang={code} href={href} />)}
     <link rel="alternate" hreflang="x-default" href={altUrls.ar} />
     <meta name="theme-color" content="#320c15" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- Official logo badge (master: /media/brand/qoot-logo-512.png) -->
+    <link rel="icon" type="image/png" sizes="32x32" href="/images/brand/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/images/brand/logo-192w.png" />
+    <link rel="apple-touch-icon" href="/images/brand/apple-touch-icon-180.png" />
 
     <meta property="og:type" content="restaurant" />
     <meta property="og:site_name" content={siteConfig.name[lang]} />
@@ -80,13 +85,13 @@ const jsonLd = {
   <body>
     <a class="skip-link" href="#main">{t('skip')}</a>
 
-    <Navbar lang={lang} />
+    <Navbar lang={lang} page={page} />
 
     <main id="main" tabindex="-1">
       <slot />
     </main>
 
-    <Footer lang={lang} />
+    <Footer lang={lang} page={page} />
     <WhatsAppButton lang={lang} />
     <Cart lang={lang} />
     <CheckoutModal lang={lang} />

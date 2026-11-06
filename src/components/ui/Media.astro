@@ -1,19 +1,25 @@
 ---
 /**
  * Image with graceful placeholder.
- * - `src` string  → responsive <img> (lazy by default)
+ * - `src` photo   → entry from data/images.js: <picture> with AVIF + WebP srcsets (lazy by default)
+ * - `src` string  → plain <img> (lazy by default)
  * - `src` null    → art-directed, clearly labelled placeholder until real photography is supplied
+ * - `compact`     → small thumbnails: the placeholder keeps only the star (label stays for screen readers)
  */
 import Star from './Star.astro';
 import { useTranslations } from '../../i18n/ui.js';
+import { photoSrcset } from '../../data/images.js';
+
+type Photo = { path: string; width: number; height: number; widths: number[]; formats: string[]; focus?: string };
 
 interface Props {
-  src?: string | null;
+  src?: Photo | string | null;
   alt: string;
   lang?: 'ar' | 'en';
   ratio?: string;
   arch?: boolean;
   eager?: boolean;
+  compact?: boolean;
   sizes?: string;
   class?: string;
 }
@@ -25,26 +31,40 @@ const {
   ratio = '4 / 5',
   arch = false,
   eager = false,
+  compact = false,
   sizes = '(min-width: 1024px) 33vw, 100vw',
   class: className,
 } = Astro.props;
 const t = useTranslations(lang);
+const photo = src && typeof src === 'object' ? src : null;
+// Fallback <img> for browsers without <picture> support: the 800w file, or the closest available width
+const fallbackWidth = photo ? (photo.widths.find((w) => w >= 800) ?? photo.widths.at(-1)) : 0;
+const loading = eager ? 'eager' : 'lazy';
+const decoding = eager ? 'sync' : 'async';
+const fetchpriority = eager ? 'high' : undefined;
 ---
 
-<div class:list={['media', { 'media--arch': arch, 'media--placeholder': !src }, className]} style={`--ratio: ${ratio}`}>
+<div class:list={['media', { 'media--arch': arch, 'media--placeholder': !src, 'media--compact': compact }, className]} style={`--ratio: ${ratio}`}>
   {
-    src ? (
-      <img
-        src={src}
-        alt={alt}
-        sizes={sizes}
-        loading={eager ? 'eager' : 'lazy'}
-        decoding={eager ? 'sync' : 'async'}
-        fetchpriority={eager ? 'high' : undefined}
-      />
+    photo ? (
+      <picture>
+        {photo.formats.map((f) => <source type={`image/${f}`} srcset={photoSrcset(photo, f)} sizes={sizes} />)}
+        <img
+          src={`${photo.path}-${fallbackWidth}w.webp`}
+          alt={alt}
+          width={photo.width}
+          height={photo.height}
+          style={photo.focus ? `object-position: ${photo.focus}` : undefined}
+          loading={loading}
+          decoding={decoding}
+          fetchpriority={fetchpriority}
+        />
+      </picture>
+    ) : src ? (
+      <img src={src as string} alt={alt} sizes={sizes} loading={loading} decoding={decoding} fetchpriority={fetchpriority} />
     ) : (
       <div class="media__ph" role="img" aria-label={`${t('placeholder.photo')}: ${alt}`}>
-        <Star size={34} class="media__star" />
+        <Star size={compact ? 20 : 34} class="media__star" />
         <span class="media__label">
           <span class="media__kicker">{t('placeholder.photo')}</span>
           <span>{alt}</span>
@@ -65,6 +85,10 @@ const t = useTranslations(lang);
 
   .media--arch {
     border-radius: var(--radius-arch);
+  }
+
+  .media picture {
+    display: contents;
   }
 
   .media img {
@@ -116,6 +140,18 @@ const t = useTranslations(lang);
     gap: 2px;
     color: var(--ivory-soft);
     font-size: var(--fs-sm);
+  }
+
+  .media--compact .media__ph {
+    padding: 0;
+  }
+
+  .media--compact .media__ph::after {
+    inset: 5px;
+  }
+
+  .media--compact .media__label {
+    display: none;
   }
 
   .media__kicker {

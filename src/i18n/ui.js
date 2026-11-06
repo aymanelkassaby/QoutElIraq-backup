@@ -15,6 +15,7 @@ const ui = {
     'preview.notice': 'نسخة معاينة — القائمة والأسعار والصور بيانات تجريبية مؤقتة.',
     'skip': 'تخطَّ إلى المحتوى',
 
+    'nav.home': 'الرئيسية',
     'nav.about': 'قصتنا',
     'nav.recommendations': 'ترشيحاتنا',
     'nav.menu': 'القائمة',
@@ -30,6 +31,7 @@ const ui = {
     'hero.title': 'مائدة العراق،<br/>بروحٍ فاخرة',
     'hero.subtitle':
       'من ضفاف دجلة إلى مائدتكم: وصفات توارثتها الأجيال، تُقدَّم بعناية وكرم الضيافة العراقية.',
+    'hero.promise': 'لحم النعيمي الطازج كل يوم من مزارعنا',
     'hero.ctaMenu': 'استعرض القائمة',
     'hero.ctaOrder': 'اطلب عبر واتساب',
     'hero.scroll': 'اكتشف المزيد',
@@ -55,6 +57,33 @@ const ui = {
     'menu.addAria': 'أضف {name} إلى السلة',
     'menu.added': 'تمت الإضافة',
     'menu.inCart': 'في السلة: {qty}',
+    'menu.from': 'من {price}',
+    'menu.addSizeAria': 'أضف {name} — {size} إلى السلة',
+    'menu.sizes': 'الأحجام',
+
+    'size.s': 'صغير',
+    'size.m': 'وسط',
+    'size.l': 'كبير',
+    'size.p1': 'ربع كيلو',
+    'size.p2': 'نصف كيلو',
+    'size.fam': 'كيلو',
+    'size.half': 'نصف',
+    'size.whole': 'حبة',
+
+    'menuPage.metaTitle': 'قائمة الطعام | قوت العراق',
+    'menuPage.metaDescription': 'قائمة طعام قوت العراق كاملة — اختر أطباقك من كل الأقسام وأكمل طلبك عبر واتساب.',
+    'menuPage.back': 'العودة إلى الرئيسية',
+
+    'cats.title': 'أقسام القائمة',
+    'cats.subtitle': 'اختر القسم الذي تشتهيه وتصفّح أطباقه كاملة في صفحة القائمة.',
+    'cats.browse': 'تصفّح القسم',
+    'cats.fullMenu': 'عرض القائمة كاملة',
+    'cats.count.zero': 'لا توجد أطباق',
+    'cats.count.one': 'طبق واحد',
+    'cats.count.two': 'طبقان',
+    'cats.count.few': '{count} أطباق',
+    'cats.count.many': '{count} طبقاً',
+    'cats.count.other': '{count} طبق',
 
     'reco.eyebrow': 'مختارات مطبخنا',
     'reco.title': 'ترشيحاتنا ليك',
@@ -63,28 +92,36 @@ const ui = {
     'reco.tag': 'من ترشيحاتنا',
     'reco.fullMenu': 'تصفّح القائمة كاملة',
 
-    'chef.eyebrow': 'من مطبخ الشيف',
     'chef.title': 'توصيات الشيف',
-    'chef.quote': '[كلمة الشيف — تُضاف لاحقاً]',
-    'chef.name': '[اسم الشيف]',
-    'chef.role': 'الشيف التنفيذي',
 
     'gallery.eyebrow': 'المعرض',
+    'about.videoLabel': 'فيلم قصير من مطبخ قوت العراق: دخان المشاوي، تجهيز العجين، خبز التنور، ومعلّم الشوي على الفحم',
     'gallery.title': 'لحظات من قوت العراق',
+    'gallery.videoLabel': 'فيلم قصير عن قوت العراق: الواجهة، صالة الطعام، الجلسات، الدلال النحاسية وتفاصيل المكان',
 
     'location.eyebrow': 'زورونا',
     'location.title': 'موقعنا',
     'location.directions': 'الاتجاهات على خرائط Google',
+    'location.viewMap': 'عرض على خرائط Google',
     'location.mapPending': 'رابط الخريطة يُضاف عند توفر العنوان',
 
-    'reviews.eyebrow': 'آراء الضيوف',
-    'reviews.title': 'ماذا يقول ضيوفنا',
-    'reviews.placeholder': 'مثال مؤقت',
-
-    'insta.eyebrow': 'تابعونا',
-    'insta.title': 'قوت العراق على إنستغرام',
-    'insta.follow': 'تابعنا على إنستغرام',
-    'insta.pending': '[حساب إنستغرام — يُضاف لاحقاً]',
+    'reviews.eyebrow': 'من ضيوف قوت العراق',
+    'reviews.title': 'آراء عملائنا',
+    'reviews.subtitle': 'كلمة ضيوفنا هي أصدق وصف لمائدتنا.',
+    'reviews.google.title': 'ماذا يقول عملاؤنا على Google؟',
+    'reviews.google.kicker': 'تقييمات حقيقية من خرائط Google',
+    'reviews.basedOn': 'من {count} تقييم على Google',
+    'reviews.stars': '{rating} من 5',
+    'reviews.readAll': 'عرض كل التقييمات على Google',
+    'reviews.viewOnGoogle': 'عرض التقييم على خرائط Google',
+    'reviews.more': 'اقرأ المزيد',
+    'reviews.less': 'عرض أقل',
+    'reviews.loading': 'جارٍ تحميل التقييمات من Google…',
+    'reviews.empty': 'لا توجد تقييمات لعرضها حالياً.',
+    'reviews.error': 'تعذّر تحميل التقييمات الآن.',
+    'reviews.retry': 'إعادة المحاولة',
+    'reviews.note': 'يعرض Google هنا حتى 5 تقييمات يختارها بنفسه، وقد لا تكون الأحدث. كل التقييمات متاحة على خرائط Google.',
+    'reviews.source': 'التقييمات من',
 
     'footer.about': 'مطعم عراقي فاخر يقدّم أصالة المطبخ البغدادي في المملكة العربية السعودية.',
     'footer.explore': 'استكشف',
@@ -93,7 +130,7 @@ const ui = {
     'footer.hours': 'ساعات العمل',
     'footer.rights': 'جميع الحقوق محفوظة.',
     'footer.phonePending': '[رقم الهاتف]',
-    'footer.emailPending': '[البريد الإلكتروني]',
+    'footer.delivery': 'أرقام التوصيل',
 
     'cart.title': 'سلة الطلب',
     'cart.open': 'عرض السلة',
@@ -145,12 +182,13 @@ const ui = {
   },
 
   en: {
-    'meta.title': 'Qout Al Iraq | Fine Iraqi Dining in Saudi Arabia',
+    'meta.title': 'Qoot Al Iraq | Fine Iraqi Dining in Saudi Arabia',
     'meta.description':
-      'Qout Al Iraq — a fine Iraqi dining experience in Saudi Arabia. Wood-fired masgouf, quzi, dolma and authentic Baghdadi dishes. Order via WhatsApp.',
+      'Qoot Al Iraq — a fine Iraqi dining experience in Saudi Arabia. Wood-fired masgouf, quzi, dolma and authentic Baghdadi dishes. Order via WhatsApp.',
     'preview.notice': 'Preview build — menu, prices and photography are temporary sample content.',
     'skip': 'Skip to content',
 
+    'nav.home': 'Home',
     'nav.about': 'Our Story',
     'nav.recommendations': 'Recommendations',
     'nav.menu': 'Menu',
@@ -166,6 +204,7 @@ const ui = {
     'hero.title': 'The Iraqi table,<br/><em>refined</em>',
     'hero.subtitle':
       'From the banks of the Tigris to your table — recipes passed down through generations, served with the warmth of Iraqi hospitality.',
+    'hero.promise': 'Fresh Naimi lamb, every day, from our own farms',
     'hero.ctaMenu': 'Explore the menu',
     'hero.ctaOrder': 'Order on WhatsApp',
     'hero.scroll': 'Discover',
@@ -191,6 +230,29 @@ const ui = {
     'menu.addAria': 'Add {name} to order',
     'menu.added': 'Added',
     'menu.inCart': 'In order: {qty}',
+    'menu.from': 'From {price}',
+    'menu.addSizeAria': 'Add {name} — {size} to order',
+    'menu.sizes': 'Sizes',
+
+    'size.s': 'Small',
+    'size.m': 'Medium',
+    'size.l': 'Large',
+    'size.p1': '¼ kg',
+    'size.p2': '½ kg',
+    'size.fam': '1 kg',
+    'size.half': 'Half',
+    'size.whole': 'Whole',
+
+    'menuPage.metaTitle': 'Menu | Qoot Al Iraq',
+    'menuPage.metaDescription': 'The full Qoot Al Iraq menu — choose dishes from every category and complete your order on WhatsApp.',
+    'menuPage.back': 'Back to home',
+
+    'cats.title': 'Menu Categories',
+    'cats.subtitle': 'Choose a category and browse all of its dishes on the menu page.',
+    'cats.browse': 'Browse category',
+    'cats.fullMenu': 'View the full menu',
+    'cats.count.one': '{count} dish',
+    'cats.count.other': '{count} dishes',
 
     'reco.eyebrow': 'From our kitchen',
     'reco.title': 'Our Recommendations',
@@ -199,28 +261,36 @@ const ui = {
     'reco.tag': 'Recommended',
     'reco.fullMenu': 'Browse the full menu',
 
-    'chef.eyebrow': 'From the chef’s kitchen',
     'chef.title': 'Chef’s Recommendations',
-    'chef.quote': '[A word from the chef — to be added]',
-    'chef.name': '[Chef name]',
-    'chef.role': 'Executive Chef',
 
     'gallery.eyebrow': 'Gallery',
-    'gallery.title': 'Moments at Qout Al Iraq',
+    'about.videoLabel': 'A short film from the Qoot Al Iraq kitchen: grill smoke, shaping the dough, tannour bread and the grill master over charcoal',
+    'gallery.title': 'Moments at Qoot Al Iraq',
+    'gallery.videoLabel': 'A short film of Qoot Al Iraq: the façade, the dining hall, the lounge seating, brass coffee pots and the details of the place',
 
     'location.eyebrow': 'Visit us',
     'location.title': 'Our Location',
     'location.directions': 'Directions on Google Maps',
+    'location.viewMap': 'View on Google Maps',
     'location.mapPending': 'Map link added once the address is confirmed',
 
-    'reviews.eyebrow': 'Guest reviews',
-    'reviews.title': 'What our guests say',
-    'reviews.placeholder': 'Placeholder',
-
-    'insta.eyebrow': 'Follow us',
-    'insta.title': 'Qout Al Iraq on Instagram',
-    'insta.follow': 'Follow on Instagram',
-    'insta.pending': '[Instagram account — to be added]',
+    'reviews.eyebrow': 'From our guests',
+    'reviews.title': 'Customer Reviews',
+    'reviews.subtitle': 'Our guests’ words describe our table best.',
+    'reviews.google.title': 'What our customers say on Google',
+    'reviews.google.kicker': 'Genuine reviews from Google Maps',
+    'reviews.basedOn': 'Based on {count} Google reviews',
+    'reviews.stars': '{rating} out of 5',
+    'reviews.readAll': 'View all reviews on Google',
+    'reviews.viewOnGoogle': 'View review on Google Maps',
+    'reviews.more': 'Read more',
+    'reviews.less': 'Show less',
+    'reviews.loading': 'Loading reviews from Google…',
+    'reviews.empty': 'No reviews to show right now.',
+    'reviews.error': 'Reviews could not be loaded right now.',
+    'reviews.retry': 'Try again',
+    'reviews.note': 'Google provides up to 5 reviews here, selected by Google and not necessarily the newest. All reviews are on Google Maps.',
+    'reviews.source': 'Reviews from',
 
     'footer.about': 'A fine Iraqi restaurant bringing authentic Baghdadi cuisine to Saudi Arabia.',
     'footer.explore': 'Explore',
@@ -229,7 +299,7 @@ const ui = {
     'footer.hours': 'Opening hours',
     'footer.rights': 'All rights reserved.',
     'footer.phonePending': '[Phone number]',
-    'footer.emailPending': '[Email address]',
+    'footer.delivery': 'Delivery numbers',
 
     'cart.title': 'Your Order',
     'cart.open': 'View order',
@@ -292,6 +362,22 @@ export function useTranslations(lang) {
 
 export function getDictionary(lang) {
   return ui[lang] ?? ui.ar;
+}
+
+/** Page paths per locale. The menu page lives at /menu/ and /en/menu/; a category is /menu/#<category-id>. */
+export function pagePath(lang, page = 'home') {
+  const base = locales[lang]?.path ?? '/';
+  return page === 'menu' ? `${base}menu/` : base;
+}
+
+export function menuUrl(lang, categoryId) {
+  return categoryId ? `${pagePath(lang, 'menu')}#${categoryId}` : pagePath(lang, 'menu');
+}
+
+/** "4 أطباق" / "4 dishes" — follows the locale's plural rules. */
+export function formatDishCount(count, lang = 'ar') {
+  const key = `cats.count.${new Intl.PluralRules(lang).select(count)}`;
+  return useTranslations(lang)(getDictionary(lang)[key] ? key : 'cats.count.other', { count });
 }
 
 export function formatPrice(value, lang = 'ar') {

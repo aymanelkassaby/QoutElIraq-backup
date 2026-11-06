@@ -1,0 +1,221 @@
+---
+/**
+ * Landing-page menu preview: one card per menu category, each linking to its section
+ * on the dedicated menu page (/menu/#<category-id>). No individual dishes are shown here.
+ */
+import ArrowLeft from '@lucide/astro/icons/arrow-left';
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+import Media from './ui/Media.astro';
+import SectionHeading from './ui/SectionHeading.astro';
+import { categories, menuItems } from '../data/menu.js';
+import { useTranslations, menuUrl, formatDishCount } from '../i18n/ui.js';
+
+interface Props {
+  lang: 'ar' | 'en';
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const altLang = lang === 'ar' ? 'en' : 'ar';
+const Forward = lang === 'ar' ? ArrowLeft : ArrowRight;
+
+const cards = categories
+  .map((c) => ({ ...c, count: menuItems.filter((i) => i.category === c.id).length }))
+  .filter((c) => c.count);
+---
+
+<section class="section section--raised cats" id="menu" aria-labelledby="cats-title">
+  <div class="container">
+    <SectionHeading eyebrow={t('menu.eyebrow')} title={t('cats.title')} subtitle={t('cats.subtitle')} id="cats-title" />
+
+    <ul class="cats__grid" role="list">
+      {
+        cards.map((c, i) => (
+          <li data-reveal style={`--reveal-delay:${i * 80}ms`}>
+            <a class="cat-card" href={menuUrl(lang, c.id)}>
+              <div class="cat-card__media" aria-hidden="true">
+                <Media src={c.image} alt={c.name[lang]} lang={lang} ratio="4 / 5" arch sizes="(min-width: 960px) 18vw, 70vw" />
+              </div>
+              <div class="cat-card__body">
+                <span class="cat-card__index" aria-hidden="true">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <h3 class="cat-card__name">{c.name[lang]}</h3>
+                <p class="cat-card__alt" lang={altLang} aria-hidden="true">
+                  {c.name[altLang]}
+                </p>
+                <p class="cat-card__count">{formatDishCount(c.count, lang)}</p>
+                <span class="cat-card__cta">
+                  {t('cats.browse')}
+                  <Forward aria-hidden="true" />
+                </span>
+              </div>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="cats__more ornament" data-reveal>
+      <a class="btn btn--gold" href={menuUrl(lang)}>
+        {t('cats.fullMenu')}
+        <Forward aria-hidden="true" />
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* html already pads anchor jumps for the fixed header; add the preview banner when shown */
+  .cats {
+    scroll-margin-top: var(--banner-height);
+  }
+
+  .cats__grid {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: min(72%, 17rem);
+    gap: var(--space-5);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    margin-inline: calc(-1 * var(--gutter));
+    padding-inline: var(--gutter);
+    padding-bottom: var(--space-4);
+    scrollbar-width: thin;
+    scrollbar-color: var(--burgundy-600) transparent;
+  }
+
+  .cats__grid > li {
+    scroll-snap-align: start;
+  }
+
+  .cat-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: var(--space-3) var(--space-3) var(--space-5);
+    background: var(--color-bg);
+    border: 1px solid var(--color-border-subtle);
+    transition:
+      border-color var(--dur) var(--ease-out),
+      transform var(--dur) var(--ease-out),
+      box-shadow var(--dur) var(--ease-out);
+  }
+
+  .cat-card:hover,
+  .cat-card:focus-visible {
+    border-color: var(--color-border-strong);
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+  }
+
+  .cat-card__media {
+    position: relative;
+  }
+
+  .cat-card__media::after {
+    content: '';
+    position: absolute;
+    inset: var(--space-2);
+    border: 1px solid rgb(220 196 151 / 0.28);
+    border-radius: var(--radius-arch);
+    pointer-events: none;
+    transition: border-color var(--dur) var(--ease-out);
+  }
+
+  .cat-card:hover .cat-card__media::after {
+    border-color: var(--gold-light);
+  }
+
+  .cat-card:hover :global(img) {
+    transform: scale(1.05);
+  }
+
+  .cat-card__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+    padding-top: var(--space-5);
+    text-align: center;
+  }
+
+  .cat-card__index {
+    color: var(--gold);
+    font-family: var(--font-display-en);
+    font-size: var(--fs-sm);
+    letter-spacing: 0.2em;
+  }
+
+  .cat-card__name {
+    font-size: var(--fs-xl);
+    line-height: 1.3;
+    color: var(--ivory);
+  }
+
+  .cat-card__alt {
+    color: var(--gold);
+    font-family: var(--font-display-en);
+    font-size: var(--fs-md);
+    font-style: italic;
+  }
+
+  .cat-card__alt:lang(ar) {
+    font-family: var(--font-display-ar);
+    font-style: normal;
+  }
+
+  .cat-card__count {
+    margin-top: var(--space-2);
+    margin-bottom: var(--space-4);
+    color: var(--color-text-muted);
+    font-size: var(--fs-sm);
+  }
+
+  .cat-card__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: auto;
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-border-subtle);
+    color: var(--gold-light);
+    font-size: var(--fs-sm);
+  }
+
+  .cat-card__cta :global(svg) {
+    width: 1rem;
+    height: 1rem;
+    transition: transform var(--dur) var(--ease-out);
+  }
+
+  .cat-card:hover .cat-card__cta :global(svg) {
+    transform: translateX(4px);
+  }
+
+  :global([dir='rtl']) .cat-card:hover .cat-card__cta :global(svg) {
+    transform: translateX(-4px);
+  }
+
+  .cats__more {
+    margin-top: var(--space-7);
+  }
+
+  @media (min-width: 960px) {
+    .cats__grid {
+      grid-auto-flow: row;
+      grid-template-columns: repeat(5, 1fr); /* 10 categories → two even rows */
+      overflow: visible;
+      margin-inline: 0;
+      padding-inline: 0;
+      padding-bottom: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cat-card:hover {
+      transform: none;
+    }
+  }
+</style>

@@ -2,7 +2,6 @@
 import ScrollText from '@lucide/astro/icons/scroll-text';
 import Flame from '@lucide/astro/icons/flame';
 import HandHeart from '@lucide/astro/icons/hand-heart';
-import Media from './ui/Media.astro';
 import SectionHeading from './ui/SectionHeading.astro';
 import { siteConfig } from '../data/siteConfig.js';
 import { useTranslations } from '../i18n/ui.js';
@@ -12,6 +11,7 @@ interface Props {
 }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
+const film = siteConfig.heritageVideo;
 
 const pillars = [
   { icon: ScrollText, title: t('about.pillar1.title'), text: t('about.pillar1.text') },
@@ -22,17 +22,25 @@ const pillars = [
 
 <section class="section about" id="about" aria-labelledby="about-title">
   <div class="container about__grid">
+    <!-- Heritage film in the arch. Poster first; the file is attached only when the arch nears the viewport
+         (never for reduced-motion or data-saver visitors), and it pauses off-screen. -->
     <div class="about__visual" data-reveal>
-      <Media
-        src={siteConfig.images.about}
-        alt={lang === 'ar' ? 'مطبخ قوت العراق' : 'The Qout Al Iraq kitchen'}
-        lang={lang}
-        ratio="4 / 5"
-        arch
-        sizes="(min-width: 960px) 40vw, 90vw"
-      />
-      <div class="about__inset">
-        <Media src={null} alt={lang === 'ar' ? 'خبز التنور' : 'Tannour bread'} lang={lang} ratio="1 / 1" />
+      <div class="about__film">
+        <video
+          class="about__video"
+          poster={film.poster}
+          width={film.width}
+          height={film.height}
+          data-sources={JSON.stringify(film.sources)}
+          muted
+          loop
+          playsinline
+          preload="none"
+          disablepictureinpicture
+          disableremoteplayback
+          aria-label={t('about.videoLabel')}
+          data-heritage-video
+        ></video>
       </div>
     </div>
 
@@ -60,6 +68,41 @@ const pillars = [
   </div>
 </section>
 
+<script>
+  const video = document.querySelector<HTMLVideoElement>('[data-heritage-video]');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+
+  if (video && !saveData) {
+    let inView = false;
+
+    // Smallest file that still covers the rendered width at this screen density.
+    const pickSource = () => {
+      const sources: { src: string; width: number }[] = JSON.parse(video.dataset.sources ?? '[]');
+      const needed = video.clientWidth * Math.min(window.devicePixelRatio || 1, 2);
+      return (sources.find((s) => s.width >= needed) ?? sources[sources.length - 1])?.src ?? '';
+    };
+
+    const play = () => {
+      if (reduceMotion.matches || !inView) return;
+      if (!video.src) video.src = pickSource();
+      video.muted = true; // required for autoplay on every browser
+      video.play().catch(() => {}); // blocked autoplay simply leaves the poster
+    };
+
+    new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.isIntersecting;
+        if (inView) play();
+        else video.pause();
+      },
+      { rootMargin: '200px 0px' },
+    ).observe(video);
+
+    reduceMotion.addEventListener('change', () => (reduceMotion.matches ? video.pause() : play()));
+  }
+</script>
+
 <style>
   .about__grid {
     display: grid;
@@ -71,19 +114,24 @@ const pillars = [
     position: relative;
     width: min(100%, 30rem);
     margin-inline: auto;
-    padding-bottom: var(--space-7);
-    padding-inline-end: var(--space-7);
   }
 
-  .about__inset {
-    position: absolute;
-    inset-inline-end: 0;
-    bottom: 0;
-    width: 46%;
+  /* Same framed 4:5 rectangle as the «لحظات من قوت العراق» film in the Gallery section */
+  .about__film {
     padding: 8px;
     background: var(--color-bg);
     border: 1px solid var(--color-border);
     box-shadow: var(--shadow-md);
+  }
+
+  .about__video {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    background: var(--burgundy-950);
+    pointer-events: none;
   }
 
   .about__content :global(.section-head) {

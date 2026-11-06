@@ -10,7 +10,7 @@ import Minus from '@lucide/astro/icons/minus';
 import Trash from '@lucide/astro/icons/trash';
 import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
 import Star from './ui/Star.astro';
-import { useTranslations } from '../i18n/ui.js';
+import { useTranslations, menuUrl } from '../i18n/ui.js';
 
 interface Props {
   lang: 'ar' | 'en';
@@ -60,7 +60,7 @@ const t = useTranslations(lang);
         <Star size={36} />
         <p class="cart-empty__title">{t('cart.empty')}</p>
         <p class="cart-empty__hint">{t('cart.emptyHint')}</p>
-        <a class="btn btn--outline btn--sm" href="#menu" data-cart-close>{t('cart.browse')}</a>
+        <a class="btn btn--outline btn--sm" href={`${menuUrl(lang)}#menu`} data-cart-close>{t('cart.browse')}</a>
       </div>
     </div>
 

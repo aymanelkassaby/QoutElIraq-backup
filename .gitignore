@@ -7,3 +7,7 @@ dist/
 !.env.example
 npm-debug.log*
 .DS_Store
+
+# Not part of the website (original photos/videos, working files)
+media/
+Claude outputs/

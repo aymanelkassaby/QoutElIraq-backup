@@ -1,14 +1,14 @@
 /**
  * Cart state — a tiny observable store persisted in localStorage.
  *
- * Only item ids and quantities are stored; names and prices are always read
- * from data/menu.js so stale or edited storage can never change a price.
+ * Only cart keys (item id, or `itemId:sizeId` for sized items) and quantities are stored;
+ * names and prices are always read from data/menu.js so stale or edited storage can never change a price.
  * State survives page navigation and stays in sync across open tabs.
  */
-import { menuById } from '../data/menu.js';
+import { orderables } from '../data/menu.js';
 import { siteConfig } from '../data/siteConfig.js';
 
-const STORAGE_KEY = 'qout-cart-v1';
+const STORAGE_KEY = 'qoot-cart-v2'; // v2: real menu with sizes (v1 held the sample menu)
 const MAX_QTY = 99;
 const events = new EventTarget();
 
@@ -17,7 +17,7 @@ function sanitize(raw) {
   if (raw && typeof raw === 'object') {
     for (const [id, qty] of Object.entries(raw)) {
       const n = Math.floor(Number(qty));
-      if (menuById[id] && n > 0) clean[id] = Math.min(n, MAX_QTY);
+      if (orderables[id] && n > 0) clean[id] = Math.min(n, MAX_QTY);
     }
   }
   return clean;
@@ -49,16 +49,21 @@ window.addEventListener('storage', (e) => {
 });
 
 export const cart = {
-  /** @returns {{ id: string, item: object, qty: number, lineTotal: number }[]} */
+  /** @returns {{ id: string, item: object, size: string|null, price: number, qty: number, lineTotal: number }[]} */
   lines() {
     return Object.entries(state).map(([id, qty]) => {
-      const item = menuById[id];
-      return { id, item, qty, lineTotal: item.price * qty };
+      const { item, size, price } = orderables[id];
+      return { id, item, size, price, qty, lineTotal: price * qty };
     });
   },
 
   qty(id) {
     return state[id] ?? 0;
+  },
+
+  /** Quantity of an item across all its sizes. */
+  itemQty(itemId) {
+    return Object.entries(state).reduce((sum, [key, q]) => (key === itemId || key.startsWith(`${itemId}:`) ? sum + q : sum), 0);
   },
 
   count() {
@@ -79,14 +84,14 @@ export const cart = {
   },
 
   add(id, amount = 1) {
-    if (!menuById[id]) return;
+    if (!orderables[id]) return;
     state[id] = Math.min((state[id] ?? 0) + amount, MAX_QTY);
     commit({ type: 'add', id });
   },
 
   setQty(id, qty) {
     const n = Math.floor(Number(qty));
-    if (!menuById[id]) return;
+    if (!orderables[id]) return;
     if (n <= 0) delete state[id];
     else state[id] = Math.min(n, MAX_QTY);
     commit({ type: n <= 0 ? 'remove' : 'update', id });

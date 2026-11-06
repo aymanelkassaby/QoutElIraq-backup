@@ -1,5 +1,4 @@
 ---
-import Media from './ui/Media.astro';
 import SectionHeading from './ui/SectionHeading.astro';
 import { siteConfig } from '../data/siteConfig.js';
 import { useTranslations } from '../i18n/ui.js';
@@ -9,62 +8,90 @@ interface Props {
 }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
+const film = siteConfig.momentsVideo;
 ---
 
 <section class="section gallery" id="gallery" aria-labelledby="gallery-title">
   <div class="container">
     <SectionHeading eyebrow={t('gallery.eyebrow')} title={t('gallery.title')} id="gallery-title" />
 
-    <ul class="gallery__grid" role="list">
-      {
-        siteConfig.images.gallery.map((img, i) => (
-          <li class={`gallery__item gallery__item--${i + 1}`} data-reveal style={`--reveal-delay:${(i % 3) * 100}ms`}>
-            <Media src={img.src} alt={img.alt[lang]} lang={lang} ratio="auto" sizes="(min-width: 960px) 33vw, 50vw" />
-          </li>
-        ))
-      }
-    </ul>
+    <!-- One film instead of the photo grid. The poster shows first; the script attaches the file only when the
+         section nears the viewport (and never for reduced-motion or data-saver visitors), so it costs nothing on load. -->
+    <figure class="gallery__film" data-reveal>
+      <video
+        class="gallery__video"
+        poster={film.poster}
+        width={film.width}
+        height={film.height}
+        data-sources={JSON.stringify(film.sources)}
+        muted
+        loop
+        playsinline
+        preload="none"
+        disablepictureinpicture
+        disableremoteplayback
+        aria-label={t('gallery.videoLabel')}
+        data-moments-video
+      ></video>
+    </figure>
   </div>
 </section>
 
+<script>
+  const video = document.querySelector<HTMLVideoElement>('[data-moments-video]');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+
+  if (video && !saveData) {
+    let inView = false;
+
+    // Smallest file that still covers the rendered width at this screen density.
+    const pickSource = () => {
+      const sources: { src: string; width: number }[] = JSON.parse(video.dataset.sources ?? '[]');
+      const needed = video.clientWidth * Math.min(window.devicePixelRatio || 1, 2);
+      return (sources.find((s) => s.width >= needed) ?? sources[sources.length - 1])?.src ?? '';
+    };
+
+    const play = () => {
+      if (reduceMotion.matches || !inView) return;
+      if (!video.src) video.src = pickSource();
+      video.muted = true; // required for autoplay on every browser
+      video.play().catch(() => {}); // blocked autoplay simply leaves the poster
+    };
+
+    // Start a little before the film scrolls in; pause it whenever it is off-screen.
+    new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.isIntersecting;
+        if (inView) play();
+        else video.pause();
+      },
+      { rootMargin: '200px 0px' },
+    ).observe(video);
+
+    reduceMotion.addEventListener('change', () => (reduceMotion.matches ? video.pause() : play()));
+  }
+</script>
+
 <style>
-  .gallery__grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    grid-auto-rows: 11rem;
-    gap: var(--space-3);
+  /* Portrait 4:5 frame, sized to fit the screen height on desktop so the whole film is visible at once */
+  .gallery__film {
+    width: min(100%, 36rem, calc((100svh - var(--nav-height) - var(--space-9)) * 0.8));
+    min-width: min(100%, 20rem);
+    margin-inline: auto;
+    padding: 8px;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-md);
   }
 
-  .gallery__item {
-    overflow: hidden;
-  }
-
-  .gallery__item :global(.media) {
-    height: 100%;
-  }
-
-  .gallery__item:hover :global(img) {
-    transform: scale(1.05);
-  }
-
-  .gallery__item--1 {
-    grid-column: span 2;
-    grid-row: span 2;
-  }
-
-  .gallery__item--4 {
-    grid-row: span 2;
-  }
-
-  @media (min-width: 960px) {
-    .gallery__grid {
-      grid-template-columns: repeat(4, 1fr);
-      grid-auto-rows: 14rem;
-      gap: var(--space-4);
-    }
-
-    .gallery__item--6 {
-      grid-column: span 2;
-    }
+  .gallery__video {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    background: var(--burgundy-950);
+    pointer-events: none;
   }
 </style>

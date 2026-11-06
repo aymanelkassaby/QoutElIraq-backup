@@ -68,9 +68,9 @@ if ('IntersectionObserver' in window) {
 }
 
 /* Track the current section so in-page links read as "current" */
-const navLinks = document.querySelectorAll('.nav__links a[href^="#"]');
+const navLinks = document.querySelectorAll('.nav__links a[data-section]');
 if (navLinks.length && 'IntersectionObserver' in window) {
-  const byId = new Map([...navLinks].map((a) => [a.getAttribute('href').slice(1), a]));
+  const byId = new Map([...navLinks].map((a) => [a.dataset.section, a]));
   const spy = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {

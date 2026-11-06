@@ -3,25 +3,28 @@ import ShoppingBag from '@lucide/astro/icons/shopping-bag';
 import MenuIcon from '@lucide/astro/icons/menu';
 import X from '@lucide/astro/icons/x';
 import Languages from '@lucide/astro/icons/languages';
-import Star from './ui/Star.astro';
 import { siteConfig } from '../data/siteConfig.js';
-import { useTranslations, locales } from '../i18n/ui.js';
+import { photos, photoSrcset } from '../data/images.js';
+import { useTranslations, pagePath } from '../i18n/ui.js';
 
 interface Props {
   lang: 'ar' | 'en';
+  page?: 'home' | 'menu';
 }
-const { lang } = Astro.props;
+const { lang, page = 'home' } = Astro.props;
 const t = useTranslations(lang);
 const otherLang = lang === 'ar' ? 'en' : 'ar';
-const home = locales[lang].path;
+const home = pagePath(lang);
+const otherPath = pagePath(otherLang, page);
 
+// Landing-page sections are linked through the home path so they also work from the menu page.
+const section = (id: string) => ({ href: `${home}#${id}`, section: id });
 const links = [
-  { href: '#about', label: t('nav.about') },
-  { href: '#recommendations', label: t('nav.recommendations') },
-  { href: '#menu', label: t('nav.menu') },
-  { href: '#gallery', label: t('nav.gallery') },
-  { href: '#location', label: t('nav.location') },
-  { href: '#reviews', label: t('nav.reviews') },
+  { href: home, section: 'home', label: t('nav.home') }, // landing page; highlighted while the hero is in view
+  { ...section('about'), label: t('nav.about') },
+  { ...section('menu'), label: t('nav.menu') }, // homepage menu-categories section
+  { ...section('gallery'), label: t('nav.gallery') },
+  { ...section('location'), label: t('nav.location') },
 ];
 ---
 
@@ -30,7 +33,11 @@ const links = [
 
   <div class="nav container">
     <a class="brand" href={home} aria-label={siteConfig.name[lang]}>
-      <Star size={22} class="brand__star" />
+      <picture class="brand__logo">
+        <source type="image/avif" srcset={photoSrcset(photos.logo, 'avif')} sizes="48px" />
+        <source type="image/webp" srcset={photoSrcset(photos.logo, 'webp')} sizes="48px" />
+        <img src="/images/brand/logo-192w.webp" alt="" width="48" height="48" decoding="async" />
+      </picture>
       <span class="brand__text">
         <span class="brand__ar">{siteConfig.name.ar}</span>
         <span class="brand__en">{siteConfig.name.en}</span>
@@ -42,7 +49,9 @@ const links = [
         {
           links.map((l) => (
             <li>
-              <a href={l.href}>{l.label}</a>
+              <a href={l.href} data-section={l.section}>
+                {l.label}
+              </a>
             </li>
           ))
         }
@@ -50,7 +59,7 @@ const links = [
     </nav>
 
     <div class="nav__actions">
-      <a class="lang-switch" href={locales[otherLang].path} hreflang={otherLang} lang={otherLang} aria-label={t('nav.switchLangLabel')} data-lang-switch>
+      <a class="lang-switch" href={otherPath} hreflang={otherLang} lang={otherLang} aria-label={t('nav.switchLangLabel')} data-lang-switch>
         <Languages aria-hidden="true" />
         <span>{t('nav.switchLang')}</span>
       </a>
@@ -90,7 +99,7 @@ const links = [
         }
       </ul>
     </nav>
-    <a class="btn btn--outline mobile-nav__lang" href={locales[otherLang].path} hreflang={otherLang} lang={otherLang} data-lang-switch>
+    <a class="btn btn--outline mobile-nav__lang" href={otherPath} hreflang={otherLang} lang={otherLang} data-lang-switch>
       <Languages aria-hidden="true" />
       {t('nav.switchLang')}
     </a>
@@ -141,6 +150,21 @@ const links = [
     gap: var(--space-3);
     color: var(--gold);
     flex-shrink: 0;
+  }
+
+  /* Logo first in the markup, so it follows the page direction: on the outer (inline-start) edge, name toward the inside */
+
+  .brand__logo {
+    display: block;
+    flex-shrink: 0;
+    width: 3rem;
+    height: 3rem;
+  }
+
+  .brand__logo img {
+    width: 100%;
+    height: 100%;
+    border-radius: var(--radius-sm);
   }
 
   .brand__text {
@@ -321,6 +345,13 @@ const links = [
     from {
       opacity: 0;
       transform: translateY(12px);
+    }
+  }
+
+  @media (max-width: 479px) {
+    .brand__logo {
+      width: 2.5rem;
+      height: 2.5rem;
     }
   }
 

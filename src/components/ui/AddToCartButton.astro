@@ -1,24 +1,31 @@
 ---
 import Plus from '@lucide/astro/icons/plus';
-import { useTranslations } from '../../i18n/ui.js';
+import { useTranslations, formatPrice } from '../../i18n/ui.js';
 
 interface Props {
   item: { id: string; name: { ar: string; en: string } };
   lang: 'ar' | 'en';
+  /** For sized items: one button per size; the cart key becomes `<itemId>:<sizeId>`. */
+  size?: { id: string; price: number };
   class?: string;
 }
-const { item, lang, class: className } = Astro.props;
+const { item, lang, size, class: className } = Astro.props;
 const t = useTranslations(lang);
+const key = size ? `${item.id}:${size.id}` : item.id;
+const label = size ? `${t(`size.${size.id}`)} · ${formatPrice(size.price, lang)}` : t('menu.add');
+const aria = size
+  ? t('menu.addSizeAria', { name: item.name[lang], size: t(`size.${size.id}`) })
+  : t('menu.addAria', { name: item.name[lang] });
 ---
 
 <button
   type="button"
-  class:list={['add-btn', className]}
-  data-add-to-cart={item.id}
-  data-label={t('menu.add')}
+  class:list={['add-btn', { 'add-btn--size': size }, className]}
+  data-add-to-cart={key}
+  data-label={label}
   data-label-added={t('menu.added')}
-  aria-label={t('menu.addAria', { name: item.name[lang] })}
+  aria-label={aria}
 >
   <Plus aria-hidden="true" />
-  <span data-add-label>{t('menu.add')}</span>
+  <span data-add-label>{label}</span>
 </button>

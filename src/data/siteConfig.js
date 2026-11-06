@@ -5,20 +5,20 @@
  * information before launch. Leave a value as `null` / '' to hide it —
  * components never render an empty field.
  */
+
 export const siteConfig = {
   // PLACEHOLDER — set to the production domain (used for canonical + Open Graph URLs).
   siteUrl: 'https://www.example.com',
 
-  name: { ar: 'قوت العراق', en: 'Qout Al Iraq' },
+  name: { ar: 'قوت العراق', en: 'Qoot Al Iraq' },
   tagline: {
     ar: 'مطعم عراقي فاخر',
     en: 'Fine Iraqi Dining',
   },
 
-  // WhatsApp number in international format, digits only, no "+" or leading zeros
-  // e.g. '9665XXXXXXXX'. PLACEHOLDER — while empty, WhatsApp opens with the message
-  // pre-filled and lets the customer choose the recipient (useful for testing).
-  whatsappNumber: '',
+  // WhatsApp ordering number — the ONLY place it is set. International format, digits only (no '+', no leading 0).
+  // Every WhatsApp link on the site (order buttons, floating button, checkout message) goes through whatsappUrl() below.
+  whatsappNumber: '966537337185',
 
   currency: { code: 'SAR', ar: 'ر.س', en: 'SAR' },
 
@@ -30,81 +30,84 @@ export const siteConfig = {
   previewMode: true,
 
   contact: {
-    phone: '', // PLACEHOLDER e.g. '+966 5X XXX XXXX'
+    // Delivery numbers printed on the menu («أرقام التوصيل»). `display` as printed, `tel` in international form.
+    // The first number also takes WhatsApp orders (whatsappNumber above, set by the owner).
+    phones: [
+      { display: '0537337185', tel: '+966537337185' },
+      { display: '0537337186', tel: '+966537337186' },
+    ],
+    phone: '+966537337185', // first delivery number — used for structured data
     email: '', // PLACEHOLDER e.g. 'hello@yourdomain.sa'
   },
 
-  // PLACEHOLDER — opening hours as they should appear on the site.
+  // Opening hours as they appear on the site (footer + location section).
   hours: {
-    ar: '[ساعات العمل — تُضاف لاحقاً]',
-    en: '[Opening hours — to be added]',
+    ar: 'يومياً: 12:00 ظهراً – 2:00 فجراً',
+    en: 'Daily: 12:00 PM – 2:00 AM',
   },
 
   social: {
-    instagram: { handle: '', url: '' }, // PLACEHOLDER e.g. { handle: '@qout.aliraq', url: 'https://instagram.com/qout.aliraq' }
+    instagram: { handle: '', url: '' }, // PLACEHOLDER e.g. { handle: '@qoot.aliraq', url: 'https://instagram.com/qoot.aliraq' }
     tiktok: '',
     snapchat: '',
     x: '',
   },
 
   /**
-   * The restaurant's single location. `mapsUrl` is only rendered when a real address is supplied.
+   * The restaurant's single location, as listed on its Google Maps entry (CID below).
    * Phone and opening hours come from `contact.phone` and `hours` above.
-   * PLACEHOLDER — replace with the real address and set `placeholder: false`.
    */
   location: {
-    city: { ar: '[المدينة]', en: '[City]' },
-    address: { ar: '[العنوان التفصيلي]', en: '[Full street address]' },
-    mapsUrl: '',
-    placeholder: true,
+    city: { ar: 'الرياض 14518', en: 'Riyadh 14518' },
+    address: { ar: 'طريق عرفات، الدار البيضاء', en: 'Arafat Rd, Ad Dar Al Baida' },
+    mapsUrl: 'https://maps.google.com/?cid=17873095313229866353',
+    placeholder: false,
   },
 
   /**
-   * Customer reviews. Only add genuine reviews with the customer's permission.
-   * PLACEHOLDER entries are rendered with a visible "placeholder" label.
+   * Google Maps listing (verified: مطعم قوت العراق, Arafat Rd, Ad Dar Al Baida, Riyadh).
+   * Used as the "Read all reviews" link when the live review data is unavailable.
+   * Reviews themselves are loaded at runtime from the Places API — see src/server/google-reviews.js (parked).
    */
-  reviews: [
-    {
-      quote: { ar: '[نص رأي العميل — يُستبدل بمراجعة حقيقية]', en: '[Customer review text — replace with a genuine review]' },
-      author: { ar: '[اسم العميل]', en: '[Customer name]' },
-      source: { ar: '[المصدر: Google / ...]', en: '[Source: Google / ...]' },
-      rating: 5,
-      placeholder: true,
-    },
-    {
-      quote: { ar: '[نص رأي العميل — يُستبدل بمراجعة حقيقية]', en: '[Customer review text — replace with a genuine review]' },
-      author: { ar: '[اسم العميل]', en: '[Customer name]' },
-      source: { ar: '[المصدر: Google / ...]', en: '[Source: Google / ...]' },
-      rating: 5,
-      placeholder: true,
-    },
-    {
-      quote: { ar: '[نص رأي العميل — يُستبدل بمراجعة حقيقية]', en: '[Customer review text — replace with a genuine review]' },
-      author: { ar: '[اسم العميل]', en: '[Customer name]' },
-      source: { ar: '[المصدر: Google / ...]', en: '[Source: Google / ...]' },
-      rating: 5,
-      placeholder: true,
-    },
-  ],
+  googleMapsUrl: 'https://maps.google.com/?cid=17873095313229866353',
 
   /**
-   * Photography. Drop files in /public/images and set the paths here.
+   * Photography. Slots take a photo from data/images.js (import { photos }) or a path under /public.
    * While a value is null an art-directed, clearly labelled placeholder is shown.
    */
   images: {
     hero: null, // e.g. '/images/hero.jpg'
     about: null,
-    chef: null,
     ogImage: null, // PLACEHOLDER — 1200×630 JPG/PNG for social sharing, e.g. '/images/og.jpg'
-    gallery: [
-      { src: null, alt: { ar: 'صالة الطعام', en: 'Dining room' } },
-      { src: null, alt: { ar: 'مسكوف على الحطب', en: 'Masgouf over open fire' } },
-      { src: null, alt: { ar: 'مائدة عراقية', en: 'Iraqi feast table' } },
-      { src: null, alt: { ar: 'خبز التنور', en: 'Tannour bread' } },
-      { src: null, alt: { ar: 'الشاي العراقي', en: 'Iraqi tea service' } },
-      { src: null, alt: { ar: 'الحلويات العراقية', en: 'Iraqi sweets' } },
+  },
+
+  /**
+   * «لحظات من قوت العراق» film (Gallery section): edited from the restaurant's own footage,
+   * 4:5, silent, 19 s loop, front-of-house only (no kitchen shots). Master + edit recipe: /media/moments-video/.
+   * `sources` are picked by the rendered width (720 for phones, 1080 for larger / high-DPI screens).
+   */
+  /**
+   * «إرث ما بين النهرين» film (About section arch): edited from the kitchen footage — grill smoke, bread craft,
+   * the tannour, the grill master. 4:5, silent, 31 s loop. Master + edit recipe: /media/heritage-video/.
+   */
+  heritageVideo: {
+    poster: '/videos/heritage-poster.webp',
+    sources: [
+      { src: '/videos/heritage-720.mp4', width: 720 },
+      { src: '/videos/heritage-1080.mp4', width: 1080 },
     ],
-    instagram: [null, null, null, null, null, null],
+    width: 1080,
+    height: 1350,
+  },
+
+  momentsVideo: {
+    poster: '/videos/moments-poster.webp',
+    sources: [
+      { src: '/videos/moments-720.mp4', width: 720 },
+      { src: '/videos/moments-1080.mp4', width: 1080 },
+    ],
+    width: 1080,
+    height: 1350,
   },
 };
 

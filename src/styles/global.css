@@ -155,6 +155,10 @@ p {
   background: var(--color-surface);
 }
 
+.section--ink {
+  background: var(--color-bg-ink);
+}
+
 .section-head {
   display: grid;
   justify-items: center;
@@ -364,6 +368,17 @@ p {
 
 .add-btn:hover svg {
   transform: rotate(90deg);
+}
+
+.add-btn--size {
+  min-height: 2.25rem;
+  padding: 0.35rem 0.75rem;
+  font-size: var(--fs-xs);
+}
+
+.add-btn--size svg {
+  width: 0.85rem;
+  height: 0.85rem;
 }
 
 .add-btn.is-added {

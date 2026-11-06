@@ -2,10 +2,9 @@
 import ArrowDown from '@lucide/astro/icons/arrow-down';
 import UtensilsCrossed from '@lucide/astro/icons/utensils-crossed';
 import BrandIcon from './ui/BrandIcon.astro';
-import Media from './ui/Media.astro';
 import Star from './ui/Star.astro';
-import { siteConfig, whatsappUrl } from '../data/siteConfig.js';
-import { useTranslations } from '../i18n/ui.js';
+import { whatsappUrl } from '../data/siteConfig.js';
+import { useTranslations, menuUrl } from '../i18n/ui.js';
 
 interface Props {
   lang: 'ar' | 'en';
@@ -14,8 +13,25 @@ const { lang } = Astro.props;
 const t = useTranslations(lang);
 ---
 
-<section class="hero" aria-labelledby="hero-title">
-  <div class="hero__bg" aria-hidden="true"></div>
+<section class="hero" id="home" aria-labelledby="hero-title" data-hero>
+  <!-- Background film: the poster shows first; the video file is attached by the script below
+       only when motion is allowed, so reduced-motion and data-saver visitors never download it. -->
+  <div class="hero__film" aria-hidden="true">
+    <video
+      class="hero__video"
+      poster="/videos/hero-poster.jpg"
+      data-src="/videos/hero.mp4"
+      muted
+      loop
+      playsinline
+      preload="none"
+      disablepictureinpicture
+      disableremoteplayback
+      tabindex="-1"
+      data-hero-video
+    ></video>
+    <div class="hero__overlay"></div>
+  </div>
 
   <div class="hero__inner container">
     <div class="hero__content">
@@ -25,8 +41,9 @@ const t = useTranslations(lang);
       </p>
       <h1 class="hero__title hero-anim" id="hero-title" style="--d:220ms" set:html={t('hero.title')} />
       <p class="hero__subtitle hero-anim" style="--d:360ms">{t('hero.subtitle')}</p>
+      <p class="hero__promise hero-anim" style="--d:430ms">{t('hero.promise')}</p>
       <div class="hero__ctas hero-anim" style="--d:500ms">
-        <a class="btn btn--gold" href="#menu">
+        <a class="btn btn--gold" href={menuUrl(lang)}>
           <UtensilsCrossed aria-hidden="true" />
           {t('hero.ctaMenu')}
         </a>
@@ -36,25 +53,6 @@ const t = useTranslations(lang);
         </a>
       </div>
     </div>
-
-    <div class="hero__visual hero-anim" style="--d:300ms">
-      <div class="hero__frame" aria-hidden="true"></div>
-      <Media
-        src={siteConfig.images.hero}
-        alt={lang === 'ar' ? 'مسكوف عراقي على نار الحطب' : 'Iraqi masgouf over an open wood fire'}
-        lang={lang}
-        ratio="3 / 4"
-        arch
-        eager
-        sizes="(min-width: 960px) 40vw, 90vw"
-        class="hero__media"
-      />
-      <div class="hero__seal" aria-hidden="true">
-        <span>{siteConfig.name.ar}</span>
-        <Star size={16} />
-        <span class="hero__seal-en">{siteConfig.name.en}</span>
-      </div>
-    </div>
   </div>
 
   <a class="hero__scroll" href="#about">
@@ -62,6 +60,33 @@ const t = useTranslations(lang);
     <ArrowDown aria-hidden="true" />
   </a>
 </section>
+
+<script>
+  const video = document.querySelector<HTMLVideoElement>('[data-hero-video]');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+
+  if (video && !saveData) {
+    let inView = true;
+    const play = () => {
+      if (reduceMotion.matches || !inView) return;
+      if (!video.src) video.src = video.dataset.src ?? '';
+      video.muted = true; // required for autoplay on every browser
+      video.play().catch(() => {}); // blocked autoplay simply leaves the poster
+    };
+
+    // Pause while the Hero is off-screen; resume when it comes back.
+    new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      if (inView) play();
+      else video.pause();
+    }).observe(video);
+
+    reduceMotion.addEventListener('change', () => (reduceMotion.matches ? video.pause() : play()));
+    video.addEventListener('playing', () => video.classList.add('is-playing'), { once: true });
+    play();
+  }
+</script>
 
 <style>
   .hero {
@@ -76,18 +101,31 @@ const t = useTranslations(lang);
     background: var(--burgundy-950);
   }
 
-  .hero__bg {
+  /* ── Background film ─────────────────────────────── */
+  .hero__film {
+    position: absolute;
+    inset: 0;
+    background: var(--burgundy-950) url('/videos/hero-poster.jpg') center / cover no-repeat;
+  }
+
+  .hero__video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+  }
+
+  /* Light #320c15 veil: only behind the text side, clear over the food; a short fade into the next section */
+  .hero__overlay {
     position: absolute;
     inset: 0;
     background:
-      radial-gradient(60% 55% at 72% 40%, rgb(140 51 73 / 0.38), transparent 70%),
-      radial-gradient(45% 45% at 15% 85%, rgb(194 162 106 / 0.07), transparent 70%),
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23c2a26a' stroke-opacity='.055'%3E%3Crect x='21' y='21' width='30' height='30'/%3E%3Crect x='21' y='21' width='30' height='30' transform='rotate(45 36 36)'/%3E%3C/g%3E%3C/svg%3E");
-    mask-image: linear-gradient(to bottom, #000 60%, transparent);
+      linear-gradient(to bottom, rgb(50 12 21 / 0.35) 0%, transparent 18%, transparent 86%, var(--burgundy-950) 100%),
+      linear-gradient(to var(--hero-veil-dir, right), rgb(50 12 21 / 0.78) 0%, rgb(50 12 21 / 0.5) 38%, transparent 68%);
   }
 
-  [dir='rtl'] .hero__bg {
-    transform: scaleX(-1);
+  :global([dir='rtl']) .hero__overlay {
+    --hero-veil-dir: left;
   }
 
   .hero__inner {
@@ -136,57 +174,42 @@ const t = useTranslations(lang);
     font-weight: var(--fw-light);
   }
 
+  /* Brand statement: a gold hairline leads into it (one on each side when centred on small screens) */
+  .hero__promise {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--gold-light);
+    font-family: var(--font-display-ar);
+    font-size: var(--fs-lg);
+    line-height: 1.5;
+  }
+
+  :lang(en) .hero__promise {
+    font-family: var(--font-display-en);
+    font-style: italic;
+    letter-spacing: 0.02em;
+  }
+
+  .hero__promise::before,
+  .hero__promise::after {
+    content: '';
+    flex-shrink: 0;
+    width: 2.25rem;
+    height: 1px;
+    background: var(--gold);
+    opacity: 0.7;
+  }
+
+  .hero__promise::after {
+    display: none;
+  }
+
   .hero__ctas {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-3);
     margin-top: var(--space-3);
-  }
-
-  .hero__visual {
-    position: relative;
-    width: min(100%, 26rem);
-    justify-self: center;
-  }
-
-  .hero__frame {
-    position: absolute;
-    inset: -14px;
-    border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius-arch);
-    pointer-events: none;
-  }
-
-  .hero__visual :global(.hero__media) {
-    box-shadow: var(--shadow-lg);
-  }
-
-  .hero__seal {
-    position: absolute;
-    inset-inline-start: -1.5rem;
-    bottom: 2.5rem;
-    display: grid;
-    justify-items: center;
-    gap: 0.35rem;
-    width: 7.5rem;
-    aspect-ratio: 1;
-    place-content: center;
-    border-radius: 50%;
-    background: var(--burgundy-900);
-    border: 1px solid var(--color-border-strong);
-    color: var(--gold);
-    box-shadow: var(--shadow-md);
-    font-family: var(--font-display-ar);
-    font-size: 1.05rem;
-    line-height: 1;
-    animation: float 7s var(--ease-in-out) infinite;
-  }
-
-  .hero__seal-en {
-    font-family: var(--font-display-en);
-    font-size: 0.6rem;
-    letter-spacing: 0.25em;
-    text-transform: uppercase;
   }
 
   .hero__scroll {
@@ -228,12 +251,6 @@ const t = useTranslations(lang);
     }
   }
 
-  @keyframes float {
-    50% {
-      transform: translateY(-8px);
-    }
-  }
-
   @keyframes nudge {
     50% {
       transform: translateY(5px);
@@ -241,21 +258,18 @@ const t = useTranslations(lang);
   }
 
   @media (min-width: 960px) {
-    .hero__inner {
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: var(--space-9);
-    }
-
-    .hero__visual {
-      justify-self: end;
-    }
-
     .hero__scroll {
       display: flex;
     }
   }
 
   @media (max-width: 959px) {
+    /* Text sits over the centre of the frame on small screens */
+    .hero__overlay {
+      background:
+        linear-gradient(to bottom, rgb(50 12 21 / 0.5) 0%, rgb(50 12 21 / 0.42) 45%, rgb(50 12 21 / 0.5) 82%, var(--burgundy-950) 100%);
+    }
+
     .hero__content {
       justify-items: center;
       text-align: center;
@@ -266,14 +280,8 @@ const t = useTranslations(lang);
       justify-content: center;
     }
 
-    .hero__visual {
-      width: min(78%, 22rem);
-    }
-
-    .hero__seal {
-      width: 6rem;
-      font-size: 0.9rem;
-      inset-inline-start: -1rem;
+    .hero__promise::after {
+      display: block;
     }
   }
 
@@ -284,6 +292,16 @@ const t = useTranslations(lang);
 
     .hero__ctas .btn {
       flex: 1 1 100%;
+    }
+
+    /* The statement gets the full width on phones */
+    .hero__promise {
+      text-wrap: balance;
+    }
+
+    .hero__promise::before,
+    .hero__promise::after {
+      display: none;
     }
   }
 </style>

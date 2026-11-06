@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Design tokens — Qout Al Iraq
+   Design tokens — Qoot Al Iraq
    All colour, type, spacing and motion values live here.
    ========================================================================== */
 
@@ -25,9 +25,15 @@
   --gold-deep: #977a48;
   --gold-faint: rgb(194 162 106 / 0.12);
 
+  /* ── Ink (warm near-black) ──────────────────────── */
+  --ink-950: #0b0708;
+  --ink-900: #151012;
+  --ink-800: #1e171a;
+
   /* ── Semantic roles ─────────────────────────────── */
   --color-bg: var(--burgundy-900);
   --color-bg-deep: var(--burgundy-950);
+  --color-bg-ink: var(--ink-950);
   --color-surface: var(--burgundy-850);
   --color-surface-raised: var(--burgundy-800);
   --color-surface-hover: var(--burgundy-700);
@@ -43,6 +49,8 @@
   --color-error: #e8a598;
   --color-success: #b9c99a;
   --color-whatsapp-icon: #ffffff;
+  --color-whatsapp: #25d366; /* official WhatsApp green (floating button) */
+  --color-whatsapp-hover: #1ebe5b;
 
   /* ── Typography ─────────────────────────────────── */
   --font-display-ar: 'Amiri', 'Times New Roman', serif;

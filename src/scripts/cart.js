@@ -33,6 +33,12 @@ document.querySelectorAll('dialog').forEach((d) => {
   });
 });
 
+/** Dish name with its size, e.g. "حمص — كبير". */
+export function lineName(item, size, l = lang) {
+  const d = getDictionary(l);
+  return size ? `${item.name[l]} — ${d[`size.${size}`] ?? size}` : item.name[l];
+}
+
 /* ── Line items (keyed so focus survives updates) ────── */
 export function renderLines(list) {
   if (!list || !lineTemplate) return;
@@ -43,18 +49,18 @@ export function renderLines(list) {
     if (!ids.has(li.dataset.id)) li.remove();
   });
 
-  lines.forEach(({ id, item, qty, lineTotal }) => {
+  lines.forEach(({ id, item, size, price, qty, lineTotal }) => {
     let li = list.querySelector(`.cart-line[data-id="${CSS.escape(id)}"]`);
     if (!li) {
       li = lineTemplate.content.firstElementChild.cloneNode(true);
       li.dataset.id = id;
-      const name = item.name[lang];
+      const name = lineName(item, size);
       li.querySelector('[data-name]').textContent = name;
       li.querySelector('.qty').setAttribute('aria-label', name);
       li.querySelector('[data-action="remove"]').setAttribute('aria-label', `${dict['cart.remove']}: ${name}`);
       list.append(li);
     }
-    li.querySelector('[data-unit]').textContent = fmt(item.price);
+    li.querySelector('[data-unit]').textContent = fmt(price);
     li.querySelector('[data-qty]').textContent = String(qty);
     li.querySelector('[data-total]').textContent = fmt(lineTotal);
   });
@@ -109,7 +115,7 @@ function renderSummary(change) {
   }
 
   document.querySelectorAll('[data-qty-for]').forEach((el) => {
-    const q = cart.qty(el.dataset.qtyFor);
+    const q = cart.itemQty(el.dataset.qtyFor);
     el.hidden = q === 0;
     el.textContent = q ? tpl(el.dataset.template, { qty: q }) : '';
   });

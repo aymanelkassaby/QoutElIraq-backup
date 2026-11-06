@@ -5,7 +5,7 @@
  * pre-written Arabic message and the customer presses "Send" themselves.
  */
 import { cart } from './cartStore.js';
-import { renderLines, bindLineActions, openDialog } from './cart.js';
+import { renderLines, bindLineActions, openDialog, lineName } from './cart.js';
 import { siteConfig, whatsappUrl } from '../data/siteConfig.js';
 import { formatPrice } from '../i18n/ui.js';
 
@@ -106,8 +106,8 @@ if (modal) {
     const items = cart
       .lines()
       .map(
-        ({ item, qty, lineTotal }, i) =>
-          `${i + 1}. ${item.name.ar}\n    الكمية: ${qty} × ${sar(item.price)} = ${sar(lineTotal)}`,
+        ({ item, size, price, qty, lineTotal }, i) =>
+          `${i + 1}. ${lineName(item, size, 'ar')}\n    الكمية: ${qty} × ${sar(price)} = ${sar(lineTotal)}`,
       )
       .join('\n');
     const fee = cart.deliveryFee();

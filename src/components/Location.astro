@@ -4,7 +4,6 @@ import Phone from '@lucide/astro/icons/phone';
 import Clock from '@lucide/astro/icons/clock';
 import Navigation from '@lucide/astro/icons/navigation';
 import SectionHeading from './ui/SectionHeading.astro';
-import Star from './ui/Star.astro';
 import BrandIcon from './ui/BrandIcon.astro';
 import { siteConfig, whatsappUrl } from '../data/siteConfig.js';
 import { useTranslations } from '../i18n/ui.js';
@@ -22,12 +21,6 @@ const { location, contact, hours } = siteConfig;
     <SectionHeading eyebrow={t('location.eyebrow')} title={t('location.title')} id="location-title" />
 
     <div class="location__card" data-reveal>
-      <div class="location__seal" aria-hidden="true">
-        <Star size={28} />
-        <span>{siteConfig.name.ar}</span>
-        <small>{siteConfig.name.en}</small>
-      </div>
-
       <div class="location__info">
         <p class="location__city" class:list={{ 'placeholder-text': location.placeholder }}>{location.city[lang]}</p>
         <ul class="location__meta" role="list">
@@ -37,19 +30,20 @@ const { location, contact, hours } = siteConfig;
           </li>
           <li>
             <Clock aria-hidden="true" />
-            <span class="placeholder-text">{hours[lang]}</span>
+            <span>{hours[lang]}</span>
           </li>
           <li>
             <Phone aria-hidden="true" />
-            {
-              contact.phone ? (
-                <a href={`tel:${contact.phone.replace(/\s/g, '')}`} dir="ltr">
-                  {contact.phone}
-                </a>
-              ) : (
-                <span class="placeholder-text">{t('footer.phonePending')}</span>
-              )
-            }
+            <span class="phones">
+              <span class="phones__label">{t('footer.delivery')}</span>
+              {
+                contact.phones.map((p) => (
+                  <a href={`tel:${p.tel}`} dir="ltr">
+                    {p.display}
+                  </a>
+                ))
+              }
+            </span>
           </li>
         </ul>
 
@@ -75,6 +69,21 @@ const { location, contact, hours } = siteConfig;
 </section>
 
 <style>
+  /* Delivery numbers printed on the menu */
+  .phones {
+    display: grid;
+    gap: 0.15rem;
+  }
+
+  .phones__label {
+    color: var(--color-text-muted);
+    font-size: var(--fs-xs);
+  }
+
+  .phones a {
+    justify-self: start;
+  }
+
   .location__card {
     position: relative;
     display: grid;
@@ -94,31 +103,6 @@ const { location, contact, hours } = siteConfig;
     width: 3rem;
     height: 2px;
     background: var(--gold);
-  }
-
-  .location__seal {
-    display: grid;
-    justify-items: center;
-    align-content: center;
-    gap: var(--space-2);
-    padding: var(--space-6);
-    border: 1px solid var(--color-border);
-    color: var(--gold);
-    text-align: center;
-  }
-
-  .location__seal span {
-    font-family: var(--font-display-ar);
-    font-size: var(--fs-2xl);
-    color: var(--ivory);
-    line-height: 1.2;
-  }
-
-  .location__seal small {
-    font-family: var(--font-display-en);
-    font-size: 0.7rem;
-    letter-spacing: 0.32em;
-    text-transform: uppercase;
   }
 
   .location__info {
@@ -171,7 +155,6 @@ const { location, contact, hours } = siteConfig;
 
   @media (min-width: 768px) {
     .location__card {
-      grid-template-columns: 16rem 1fr;
       gap: var(--space-8);
       padding: var(--space-8);
     }

@@ -1,27 +1,27 @@
 ---
 import Phone from '@lucide/astro/icons/phone';
-import Mail from '@lucide/astro/icons/mail';
 import Clock from '@lucide/astro/icons/clock';
 import MapPin from '@lucide/astro/icons/map-pin';
 import BrandIcon from './ui/BrandIcon.astro';
 import Star from './ui/Star.astro';
 import { siteConfig, whatsappUrl } from '../data/siteConfig.js';
-import { useTranslations } from '../i18n/ui.js';
+import { photos, photoSrcset } from '../data/images.js';
+import { useTranslations, pagePath, menuUrl } from '../i18n/ui.js';
 
 interface Props {
   lang: 'ar' | 'en';
+  page?: 'home' | 'menu';
 }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 const { contact, social } = siteConfig;
 
+const home = pagePath(lang);
 const nav = [
-  { href: '#about', label: t('nav.about') },
-  { href: '#recommendations', label: t('nav.recommendations') },
-  { href: '#menu', label: t('nav.menu') },
-  { href: '#gallery', label: t('nav.gallery') },
-  { href: '#location', label: t('nav.location') },
-  { href: '#reviews', label: t('nav.reviews') },
+  { href: `${home}#about`, label: t('nav.about') },
+  { href: menuUrl(lang), label: t('nav.menu') },
+  { href: `${home}#gallery`, label: t('nav.gallery') },
+  { href: `${home}#location`, label: t('nav.location') },
 ];
 
 const socials = [
@@ -38,8 +38,12 @@ const year = new Date().getFullYear();
   <div class="container">
     <div class="footer__top">
       <div class="footer__brand">
-        <a class="footer__logo" href={lang === 'ar' ? '/' : '/en/'}>
-          <Star size={26} />
+        <a class="footer__logo" href={home}>
+          <picture class="footer__mark">
+            <source type="image/avif" srcset={photoSrcset(photos.logo, 'avif')} sizes="64px" />
+            <source type="image/webp" srcset={photoSrcset(photos.logo, 'webp')} sizes="64px" />
+            <img src="/images/brand/logo-192w.webp" alt="" width="64" height="64" loading="lazy" decoding="async" />
+          </picture>
           <span>
             <strong>{siteConfig.name.ar}</strong>
             <small>{siteConfig.name.en}</small>
@@ -82,23 +86,20 @@ const year = new Date().getFullYear();
         <ul role="list" class="footer__contact">
           <li>
             <Phone aria-hidden="true" />
-            {
-              contact.phone ? (
-                <a href={`tel:${contact.phone.replace(/\s/g, '')}`} dir="ltr">
-                  {contact.phone}
-                </a>
-              ) : (
-                <span class="placeholder-text">{t('footer.phonePending')}</span>
-              )
-            }
-          </li>
-          <li>
-            <Mail aria-hidden="true" />
-            {contact.email ? <a href={`mailto:${contact.email}`}>{contact.email}</a> : <span class="placeholder-text">{t('footer.emailPending')}</span>}
+            <span class="phones">
+              <span class="phones__label">{t('footer.delivery')}</span>
+              {
+                contact.phones.map((p) => (
+                  <a href={`tel:${p.tel}`} dir="ltr">
+                    {p.display}
+                  </a>
+                ))
+              }
+            </span>
           </li>
           <li>
             <Clock aria-hidden="true" />
-            <span class="placeholder-text">{siteConfig.hours[lang]}</span>
+            <span>{siteConfig.hours[lang]}</span>
           </li>
         </ul>
       </div>
@@ -108,8 +109,15 @@ const year = new Date().getFullYear();
         <ul role="list" class="footer__contact">
           <li>
             <MapPin aria-hidden="true" />
-            <span class:list={{ 'placeholder-text': siteConfig.location.placeholder }}>
+            <span class:list={['footer__address', { 'placeholder-text': siteConfig.location.placeholder }]}>
               {siteConfig.location.address[lang]} — {siteConfig.location.city[lang]}
+              {
+                siteConfig.location.mapsUrl && (
+                  <a href={siteConfig.location.mapsUrl} target="_blank" rel="noopener">
+                    {t('location.viewMap')}
+                  </a>
+                )
+              }
             </span>
           </li>
         </ul>
@@ -125,6 +133,21 @@ const year = new Date().getFullYear();
 </footer>
 
 <style>
+  /* Delivery numbers printed on the menu */
+  .phones {
+    display: grid;
+    gap: 0.15rem;
+  }
+
+  .phones__label {
+    color: var(--color-text-muted);
+    font-size: var(--fs-xs);
+  }
+
+  .phones a {
+    justify-self: start;
+  }
+
   .footer {
     padding-block: var(--space-9) var(--space-6);
     padding-bottom: calc(var(--space-6) + env(safe-area-inset-bottom));
@@ -153,6 +176,21 @@ const year = new Date().getFullYear();
     align-items: center;
     gap: var(--space-3);
     color: var(--gold);
+  }
+
+  /* Official logo badge (square, shown whole, never cropped) */
+  .footer__mark {
+    display: block;
+    flex-shrink: 0;
+    width: 4rem;
+    height: 4rem;
+  }
+
+  .footer__mark img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: var(--radius-sm);
   }
 
   .footer__logo span {
@@ -232,6 +270,17 @@ const year = new Date().getFullYear();
     display: flex;
     gap: var(--space-3);
     align-items: flex-start;
+  }
+
+  .footer__address {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .footer__address a {
+    justify-self: start;
+    color: var(--gold);
+    font-size: var(--fs-xs);
   }
 
   .footer__contact :global(svg) {

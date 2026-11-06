@@ -8,7 +8,7 @@ import AddToCartButton from './ui/AddToCartButton.astro';
 import DishCard from './ui/DishCard.astro';
 import Star from './ui/Star.astro';
 import { recommendations, categories } from '../data/menu.js';
-import { useTranslations, formatPrice } from '../i18n/ui.js';
+import { useTranslations, formatPrice, menuUrl } from '../i18n/ui.js';
 
 interface Props {
   lang: 'ar' | 'en';
@@ -67,7 +67,7 @@ const featuredCategory = featured && categories.find((c) => c.id === featured.ca
     }
 
     <div class="reco__more ornament" data-reveal>
-      <a class="btn btn--outline" href="#menu">
+      <a class="btn btn--outline" href={menuUrl(lang)}>
         {t('reco.fullMenu')}
         <Forward aria-hidden="true" />
       </a>

@@ -3,13 +3,9 @@
 import MainLayout from '../layouts/MainLayout.astro';
 import Hero from './Hero.astro';
 import About from './About.astro';
-import Recommendations from './Recommendations.astro';
-import Menu from './Menu.astro';
-import ChefRecommendations from './ChefRecommendations.astro';
+import MenuCategories from './MenuCategories.astro';
 import Gallery from './Gallery.astro';
 import Location from './Location.astro';
-import Reviews from './Reviews.astro';
-import Instagram from './Instagram.astro';
 
 interface Props {
   lang: 'ar' | 'en';
@@ -20,11 +16,7 @@ const { lang } = Astro.props;
 <MainLayout lang={lang}>
   <Hero lang={lang} />
   <About lang={lang} />
-  <Recommendations lang={lang} />
-  <Menu lang={lang} />
-  <ChefRecommendations lang={lang} />
+  <MenuCategories lang={lang} />
   <Gallery lang={lang} />
   <Location lang={lang} />
-  <Reviews lang={lang} />
-  <Instagram lang={lang} />
 </MainLayout>

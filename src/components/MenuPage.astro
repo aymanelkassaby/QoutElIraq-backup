@@ -1,0 +1,43 @@
+---
+/** Dedicated menu page, shared by the Arabic (/menu/) and English (/en/menu/) routes. */
+import ArrowLeft from '@lucide/astro/icons/arrow-left';
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+import MainLayout from '../layouts/MainLayout.astro';
+import Menu from './Menu.astro';
+import { useTranslations, pagePath } from '../i18n/ui.js';
+
+interface Props {
+  lang: 'ar' | 'en';
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const Back = lang === 'ar' ? ArrowRight : ArrowLeft;
+const home = pagePath(lang);
+---
+
+<MainLayout lang={lang} page="menu" title={t('menuPage.metaTitle')} description={t('menuPage.metaDescription')}>
+  <!-- No intro banner: the category bar sits right under the fixed header. The page title stays for screen readers. -->
+  <div class="menu-page">
+    <h1 class="visually-hidden">{t('menu.title')}</h1>
+    <Menu lang={lang} />
+  </div>
+
+  <div class="menu-outro ornament">
+    <a class="btn btn--outline" href={home}>
+      <Back aria-hidden="true" />
+      {t('menuPage.back')}
+    </a>
+  </div>
+</MainLayout>
+
+<style>
+  /* Clear the fixed header (and preview banner) so the category bar starts right below it */
+  .menu-page {
+    padding-top: calc(var(--nav-height) + var(--banner-height));
+  }
+
+  .menu-outro {
+    padding-bottom: var(--section-pad);
+    margin-top: calc(-1 * var(--space-7));
+  }
+</style>

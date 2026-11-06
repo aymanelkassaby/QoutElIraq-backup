@@ -1,9 +1,14 @@
 ---
-import SectionHeading from './ui/SectionHeading.astro';
+/**
+ * Full menu, shown on the dedicated menu page (/menu/, /en/menu/).
+ * Every category is a section whose id is the category id, so /menu/#grills opens the grills.
+ * A sticky category bar links to each section and highlights the one being read.
+ */
+import Media from './ui/Media.astro';
 import AddToCartButton from './ui/AddToCartButton.astro';
 import Star from './ui/Star.astro';
-import { categories, menuItems } from '../data/menu.js';
-import { useTranslations, formatPrice } from '../i18n/ui.js';
+import { categories, menuItems, priceFrom } from '../data/menu.js';
+import { useTranslations, formatPrice, formatDishCount } from '../i18n/ui.js';
 
 interface Props {
   lang: 'ar' | 'en';
@@ -16,120 +21,195 @@ const groups = categories
   .filter((g) => g.items.length);
 ---
 
-<section class="section section--raised menu" id="menu" aria-labelledby="menu-title">
-  <div class="container">
-    <SectionHeading eyebrow={t('menu.eyebrow')} title={t('menu.title')} subtitle={t('menu.subtitle')} id="menu-title" />
-
-    <div class="menu__filters" role="toolbar" aria-label={t('menu.categories')} data-menu-filters>
-      <button type="button" class="chip" aria-pressed="true" data-filter="all">{t('menu.all')}</button>
+<div class="menu" id="menu" data-menu>
+  <nav class="menu-nav" aria-label={t('menu.categories')} data-menu-nav>
+    <ul class="menu-nav__list container" role="list" data-menu-nav-list>
       {
         groups.map((g) => (
-          <button type="button" class="chip" aria-pressed="false" data-filter={g.id}>
-            {g.name[lang]}
-          </button>
+          <li>
+            <a class="chip" href={`#${g.id}`} data-menu-link={g.id}>
+              {g.name[lang]}
+            </a>
+          </li>
         ))
       }
-    </div>
+    </ul>
+  </nav>
 
-    <div class="menu__groups" data-menu-groups aria-live="polite">
-      {
-        groups.map((g) => (
-          <section class="menu-group" data-category={g.id} aria-labelledby={`cat-${g.id}`}>
-            <h3 class="menu-group__title" id={`cat-${g.id}`}>
+  <div class="menu__groups container">
+    {
+      groups.map((g) => (
+        <section class="menu-group" id={g.id} aria-labelledby={`cat-${g.id}`} data-menu-group>
+          <header class="menu-group__head">
+            <h2 class="menu-group__title" id={`cat-${g.id}`}>
               <Star size={14} />
               <span>{g.name[lang]}</span>
-            </h3>
-            <ul class="menu-group__items" role="list">
-              {g.items.map((item) => (
-                <li class="menu-item">
+            </h2>
+            <p class="menu-group__count">{formatDishCount(g.items.length, lang)}</p>
+          </header>
+          <ul class="menu-group__items" role="list">
+            {g.items.map((item) => (
+              <li class="menu-item">
+                <Media
+                  src={item.image}
+                  alt={item.name[lang]}
+                  lang={lang}
+                  ratio="1 / 1"
+                  compact
+                  sizes="(min-width: 640px) 7rem, 5.5rem"
+                  class="menu-item__media"
+                />
+                <div class="menu-item__body">
                   <div class="menu-item__head">
-                    <h4 class="menu-item__name">{item.name[lang]}</h4>
+                    <h3 class="menu-item__name">{item.name[lang]}</h3>
                     <span class="menu-item__leader" aria-hidden="true" />
-                    <span class="price">{formatPrice(item.price, lang)}</span>
+                    <span class="price">
+                      {item.sizes && item.sizes.length > 1
+                        ? t('menu.from', { price: formatPrice(priceFrom(item), lang) })
+                        : formatPrice(priceFrom(item), lang)}
+                    </span>
                   </div>
-                  <p class="menu-item__desc">{item.description[lang]}</p>
-                  <div class="menu-item__actions">
-                    {(item.signature || item.bestSeller || item.chefPick) && (
-                      <span class="tag">{item.signature || item.bestSeller ? t('reco.tag') : t('chef.title')}</span>
-                    )}
+                  {item.description && <p class="menu-item__desc">{item.description[lang]}</p>}
+                </div>
+                <div class="menu-item__actions">
                     <span class="menu-item__qty" data-qty-for={item.id} data-template={t('menu.inCart')} hidden />
-                    <AddToCartButton item={item} lang={lang} class="menu-item__add" />
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))
-      }
-    </div>
+                    {item.sizes ? (
+                      <div class="menu-item__sizes" role="group" aria-label={`${t('menu.sizes')}: ${item.name[lang]}`}>
+                        {item.sizes.map((size) => (
+                          <AddToCartButton item={item} size={size} lang={lang} />
+                        ))}
+                      </div>
+                    ) : (
+                      <AddToCartButton item={item} lang={lang} class="menu-item__add" />
+                    )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
   </div>
-</section>
+</div>
 
 <script>
-  const toolbar = document.querySelector<HTMLElement>('[data-menu-filters]');
-  const groups = document.querySelectorAll<HTMLElement>('[data-menu-groups] [data-category]');
+  const nav = document.querySelector<HTMLElement>('[data-menu-nav]');
+  const list = document.querySelector<HTMLElement>('[data-menu-nav-list]');
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-menu-link]')];
+  const groups = [...document.querySelectorAll<HTMLElement>('[data-menu-group]')];
+  const root = document.documentElement;
 
-  toolbar?.addEventListener('click', (e) => {
-    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-filter]');
-    if (!btn) return;
-    const filter = btn.dataset.filter;
-    toolbar.querySelectorAll('[data-filter]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-    groups.forEach((g) => {
-      g.hidden = filter !== 'all' && g.dataset.category !== filter;
+  // Sections scroll in below the fixed header *and* the sticky category bar.
+  const setNavHeight = () => root.style.setProperty('--menu-nav-h', `${nav?.offsetHeight ?? 0}px`);
+  setNavHeight();
+  window.addEventListener('resize', setNavHeight, { passive: true });
+
+  /* Highlight the category being read and keep its chip in view inside the bar */
+  let current = '';
+  function setActive(id: string) {
+    if (!id || id === current) return;
+    current = id;
+    links.forEach((a) => {
+      if (a.dataset.menuLink === id) a.setAttribute('aria-current', 'true');
+      else a.removeAttribute('aria-current');
     });
-    btn.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
-  });
+    const link = links.find((a) => a.dataset.menuLink === id);
+    if (link && list) {
+      // scrollBy (not scrollIntoView) so a smooth page scroll in progress is not interrupted
+      const l = link.getBoundingClientRect();
+      const box = list.getBoundingClientRect();
+      list.scrollBy({ left: l.left + l.width / 2 - (box.left + box.width / 2), behavior: 'smooth' });
+    }
+  }
 
-  // Arrow-key navigation inside the filter toolbar
-  toolbar?.addEventListener('keydown', (e) => {
-    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-    const buttons = [...toolbar.querySelectorAll<HTMLButtonElement>('[data-filter]')];
-    const idx = buttons.indexOf(document.activeElement as HTMLButtonElement);
-    if (idx < 0) return;
-    const rtl = document.documentElement.dir === 'rtl';
-    const step = (e.key === 'ArrowRight') !== rtl ? 1 : -1;
-    buttons[(idx + step + buttons.length) % buttons.length].focus();
-    e.preventDefault();
-  });
+  function onScroll() {
+    // A section counts as "current" once its heading reaches the bar (anchor jumps land ~30px below it).
+    const line = (nav?.getBoundingClientRect().bottom ?? 0) + 64;
+    let id = groups[0]?.id ?? '';
+    for (const g of groups) {
+      if (g.getBoundingClientRect().top <= line) id = g.id;
+      else break;
+    }
+    // At the very bottom the last (often short) category is the one being read.
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) id = groups.at(-1)?.id ?? id;
+    setActive(id);
+  }
+
+  let ticking = false;
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        onScroll();
+        ticking = false;
+      });
+    },
+    { passive: true },
+  );
+
+  // Opened with /menu/#<category> (from a landing-page card, a shared link or a refresh):
+  // always land on that category — not on a restored scroll position — and re-align once
+  // styles, images and web fonts have settled the layout.
+  const target = groups.find((g) => `#${g.id}` === decodeURIComponent(location.hash));
+  if (target) {
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    const align = () => {
+      setNavHeight();
+      target.scrollIntoView({ behavior: 'instant', block: 'start' });
+    };
+    setActive(target.id);
+    align();
+    const loaded = new Promise((r) => (document.readyState === 'complete' ? r(null) : addEventListener('load', r, { once: true })));
+    Promise.all([loaded, document.fonts?.ready]).then(() => requestAnimationFrame(align));
+  } else {
+    onScroll();
+  }
 </script>
 
 <style>
-  .menu__filters {
+  /* ── Sticky category bar ─────────────────────────── */
+  .menu-nav {
+    position: sticky;
+    top: calc(var(--nav-height) + var(--banner-height));
+    z-index: calc(var(--z-nav) - 1);
+    background: rgb(34 8 13 / 0.92);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    border-block: 1px solid var(--color-border);
+  }
+
+  .menu-nav__list {
     display: flex;
     gap: var(--space-2);
-    margin-bottom: var(--space-8);
-    padding-bottom: var(--space-2);
+    padding-block: var(--space-3);
     overflow-x: auto;
     scrollbar-width: none;
     scroll-snap-type: x proximity;
-    justify-content: flex-start;
-    mask-image: linear-gradient(to right, transparent, #000 1rem, #000 calc(100% - 1rem), transparent);
   }
 
-  .menu__filters::-webkit-scrollbar {
+  .menu-nav__list::-webkit-scrollbar {
     display: none;
   }
 
-  .chip {
+  .menu-nav__list > li {
     flex-shrink: 0;
     scroll-snap-align: center;
-    padding: 0.6rem 1.35rem;
+  }
+
+  .chip {
+    display: inline-block;
+    padding: 0.55rem 1.25rem;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-xs);
     color: var(--color-text-soft);
     font-size: var(--fs-sm);
+    white-space: nowrap;
     transition:
       background-color var(--dur-fast),
       color var(--dur-fast),
       border-color var(--dur-fast);
-  }
-
-  .chip:first-child {
-    margin-inline-start: 1rem;
-  }
-
-  .chip:last-child {
-    margin-inline-end: 1rem;
   }
 
   .chip:hover {
@@ -137,39 +217,38 @@ const groups = categories
     color: var(--ivory);
   }
 
-  .chip[aria-pressed='true'] {
+  .chip[aria-current='true'] {
     background: var(--gold);
     border-color: var(--gold);
     color: var(--burgundy-950);
   }
 
+  /* ── Category sections ───────────────────────────── */
   .menu__groups {
     display: grid;
-    gap: var(--space-8);
-  }
-
-  .menu-group[hidden] {
-    display: none;
+    gap: var(--space-9);
+    padding-block: var(--space-8) var(--section-pad);
   }
 
   .menu-group {
-    animation: fade 500ms var(--ease-out);
+    /* html already pads for the fixed header; add the banner and the category bar */
+    scroll-margin-top: calc(var(--banner-height) + var(--menu-nav-h, 3.75rem) + var(--space-3));
   }
 
-  @keyframes fade {
-    from {
-      opacity: 0;
-      transform: translateY(10px);
-    }
+  .menu-group__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-bottom: var(--space-3);
+    padding-bottom: var(--space-4);
+    border-bottom: 1px solid var(--color-border);
   }
 
   .menu-group__title {
     display: flex;
     align-items: center;
     gap: var(--space-3);
-    margin-bottom: var(--space-5);
-    padding-bottom: var(--space-4);
-    border-bottom: 1px solid var(--color-border);
     color: var(--gold-light);
     font-size: var(--fs-2xl);
   }
@@ -178,16 +257,47 @@ const groups = categories
     color: var(--gold);
   }
 
+  .menu-group__count {
+    flex-shrink: 0;
+    color: var(--color-text-muted);
+    font-size: var(--fs-sm);
+  }
+
+  /* The category opened from a link gets a brief gold sweep so it is easy to spot */
+  .menu-group:target .menu-group__head {
+    animation: target-glow 1.8s var(--ease-out);
+  }
+
+  @keyframes target-glow {
+    0%,
+    35% {
+      border-bottom-color: var(--gold);
+      box-shadow: 0 1px 0 var(--gold);
+    }
+  }
+
   .menu-group__items {
     display: grid;
     column-gap: var(--space-9);
   }
 
+  /* ── Dish rows ───────────────────────────────────── */
   .menu-item {
     display: grid;
-    gap: var(--space-2);
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-4);
     padding-block: var(--space-5);
     border-bottom: 1px solid var(--color-border-subtle);
+  }
+
+  .menu-item :global(.menu-item__media) {
+    border: 1px solid var(--color-border);
+  }
+
+  .menu-item__body {
+    display: grid;
+    gap: var(--space-2);
   }
 
   .menu-item__head {
@@ -203,9 +313,13 @@ const groups = categories
 
   .menu-item__leader {
     flex: 1;
-    min-width: 1.5rem;
+    min-width: 1rem;
     border-bottom: 1px dotted var(--color-border-strong);
     transform: translateY(-0.3em);
+  }
+
+  .menu-item__head .price {
+    flex-shrink: 0;
   }
 
   .menu-item__desc {
@@ -215,16 +329,33 @@ const groups = categories
     line-height: 1.75;
   }
 
+  /* Under the whole row on phones (room for the size buttons), beside the photo from 640px */
   .menu-item__actions {
+    grid-column: 1 / -1;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: flex-end;
     gap: var(--space-3);
     margin-top: var(--space-1);
   }
 
-  .menu-item__actions .tag {
-    margin-inline-end: auto;
+  /* One add button per size (صغير / وسط / كبير …): equal columns on phones */
+  .menu-item__sizes {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: var(--space-2);
+    width: 100%;
+  }
+
+  .menu-item__sizes :global(.add-btn) {
+    justify-content: center;
+    padding-inline: var(--space-2);
+  }
+
+  .menu-item__sizes :global(.add-btn svg) {
+    display: none;
   }
 
   .menu-item__qty {
@@ -236,14 +367,47 @@ const groups = categories
     display: none;
   }
 
-  @media (min-width: 900px) {
-    .menu__filters {
-      justify-content: center;
-      mask-image: none;
+  @media (min-width: 640px) {
+    .menu-item {
+      grid-template-columns: 7rem minmax(0, 1fr);
+      gap: var(--space-5);
     }
 
+    .menu-item__actions {
+      grid-column: 2;
+    }
+
+    .menu-item__sizes {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      width: auto;
+    }
+
+    .menu-item__sizes :global(.add-btn svg) {
+      display: block;
+    }
+  }
+
+  /* Centred when the chips fit, still fully scrollable when they don't */
+  .menu-nav__list > li:first-child {
+    margin-inline-start: auto;
+  }
+
+  .menu-nav__list > li:last-child {
+    margin-inline-end: auto;
+  }
+
+  @media (min-width: 1100px) {
     .menu-group__items {
       grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .menu-group:target .menu-group__head {
+      animation: none;
+      border-bottom-color: var(--gold);
     }
   }
 </style>

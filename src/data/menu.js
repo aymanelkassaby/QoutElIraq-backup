@@ -1,272 +1,187 @@
 /**
- * Menu — single source of truth for the menu, featured sections, cart and checkout.
+ * Menu — single source of truth for the menu page, category cards, cart and checkout.
  *
- * SAMPLE DATA: dish names are traditional Iraqi dishes used as an example menu.
- * ALL PRICES ARE PLACEHOLDERS — replace with the restaurant's real menu and prices (SAR).
+ * Source: the restaurant's printed menu, «منيو مطعم قوت العراق.pdf» (2 pages, kept in /media/menu-photos).
+ * Arabic names, prices (SAR) and printed notes are copied exactly from it. The printed menu has no
+ * category titles — the categories below group the dishes the way the printed boxes do.
+ * English names are translations/transliterations for the /en/ page (not printed on the menu; to review).
  *
- * Flags:
- *  signature  → shown first in "Our Recommendations" (the first one is the featured dish)
- *  bestSeller → also shown in "Our Recommendations"
- *  chefPick   → shown in "Chef Recommendations"
- *  image      → path under /public (e.g. '/images/menu/masgouf.jpg'); null shows a placeholder
+ * Item fields:
+ *  price        → single price (SAR), or
+ *  sizes        → [{ id, price }]; the size names come from i18n `size.<id>`:
+ *                 s / m / l = صغير / وسط / كبير · p1 / p2 / fam = the grill portions by weight
+ *                 (ربع كيلو / نصف كيلو / كيلو — set by the owner) · half / whole = نصف / حبة
+ *  description  → only text printed on the menu (e.g. what comes with the dish); null when none
+ *  image        → a photo from the printed menu (menu-photos.js), the restaurant shoot (dish-photos.js) or
+ *                 data/images.js; then an AI-generated photo (ai-photos.js); without one, the official
+ *                 logo on the stone surface (logo-fallback.js) until a real photo exists
+ *
+ * Category `id` doubles as the menu-page anchor (/menu/#grills). Category `image` is the
+ * landing-page category card photo.
  */
+import { photos } from './images.js';
+import { menuPhotos as mp } from './menu-photos.js';
+import { dishPhotos } from './dish-photos.js';
+import { aiPhotos } from './ai-photos.js';
+import { logoFallback } from './logo-fallback.js';
+
+const sml = (s, m, l) => [{ id: 's', price: s }, { id: 'm', price: m }, { id: 'l', price: l }];
+const sl = (s, l) => [{ id: 's', price: s }, { id: 'l', price: l }];
+const portions = (one, two, group) => [{ id: 'p1', price: one }, { id: 'p2', price: two }, { id: 'fam', price: group }];
 
 export const categories = [
-  { id: 'starters', name: { ar: 'المقبلات', en: 'Starters' } },
-  { id: 'grills', name: { ar: 'المشاوي', en: 'Grills' } },
-  { id: 'mains', name: { ar: 'الأطباق الرئيسية', en: 'Main Courses' } },
-  { id: 'desserts', name: { ar: 'الحلويات', en: 'Desserts' } },
-  { id: 'drinks', name: { ar: 'المشروبات', en: 'Drinks' } },
+  { id: 'grills', name: { ar: 'المشاوي', en: 'Grills' }, image: mp['kebab-qoot'] },
+  { id: 'mixed', name: { ar: 'المشكّل', en: 'Mixed Grills' }, image: photos.grills },
+  { id: 'platters', name: { ar: 'صواني قوت العراق', en: 'Qoot Al Iraq Platters' }, image: mp['tray-5kg'] },
+  { id: 'iraqi', name: { ar: 'الأطباق العراقية', en: 'Iraqi Dishes' }, image: mp['cat-iraqi'] },
+  { id: 'cold-mezze', name: { ar: 'المقبّلات الباردة', en: 'Cold Mezze' }, image: mp['cat-cold-mezze'] },
+  { id: 'salads', name: { ar: 'السلطات', en: 'Salads' }, image: mp['cat-salads'] },
+  { id: 'hot-mezze', name: { ar: 'المقبّلات الساخنة', en: 'Hot Appetizers' }, image: photos.starters },
+  { id: 'pastries', name: { ar: 'المعجّنات', en: 'Oven Pastries' }, image: mp['cat-pastries'] },
+  { id: 'sandwiches', name: { ar: 'الساندويتشات', en: 'Sandwiches' }, image: mp['sandwich-shish'] },
+  { id: 'drinks', name: { ar: 'العصائر والمشروبات', en: 'Juices & Drinks' }, image: mp['cat-drinks'] },
 ];
+
+const item = (category, id, ar, en, rest) => ({ id, category, name: { ar, en }, description: null, image: dishPhotos[id] ?? aiPhotos[id] ?? logoFallback, ...rest });
+const note = (ar, en) => ({ ar, en });
 
 export const menuItems = [
-  // ── Starters ───────────────────────────────────────────
-  {
-    id: 'kubbat-halab',
-    category: 'starters',
-    name: { ar: 'كبة حلب', en: 'Kubbat Halab' },
-    description: {
-      ar: 'أقراص من الرز المطحون محشوة باللحم المفروم والزبيب واللوز، مقلية حتى القرمشة.',
-      en: 'Golden rice shells filled with spiced minced meat, raisins and almonds.',
-    },
-    price: 38, // PLACEHOLDER
-    image: null,
-    bestSeller: true,
-  },
-  {
-    id: 'dolma',
-    category: 'starters',
-    name: { ar: 'دولمة عراقية', en: 'Iraqi Dolma' },
-    description: {
-      ar: 'ورق عنب وبصل وباذنجان وفلفل محشو بالرز واللحم، مطهو على نار هادئة بدبس الرمان.',
-      en: 'Vine leaves, onion, aubergine and peppers stuffed with rice and lamb, slow-cooked with pomegranate molasses.',
-    },
-    price: 55, // PLACEHOLDER
-    image: null,
-    signature: true,
-    bestSeller: true,
-  },
-  {
-    id: 'bagilla',
-    category: 'starters',
-    name: { ar: 'باقلاء بالدهن', en: 'Bagilla Bil Dihin' },
-    description: {
-      ar: 'فول مطبوخ على خبز التنور مع الدهن الحر والبيض، يُقدّم بالطريقة البغدادية.',
-      en: 'Broad beans over tannour bread with ghee and egg, served the Baghdadi way.',
-    },
-    price: 32, // PLACEHOLDER
-    image: null,
-  },
-  {
-    id: 'iraqi-salad',
-    category: 'starters',
-    name: { ar: 'زلاطة عراقية', en: 'Iraqi Zalata' },
-    description: {
-      ar: 'طماطم وخيار وبصل وبقدونس بتتبيلة الليمون والسماق.',
-      en: 'Tomato, cucumber, onion and parsley dressed with lemon and sumac.',
-    },
-    price: 22, // PLACEHOLDER
-    image: null,
-  },
+  // ── المشاوي ─────────────────────────────────────────── (page 1)
+  item('grills', 'kebab-qoot', 'كباب (قوت العراق)', 'Kebab (Qoot Al Iraq)', { sizes: portions(35, 70, 140), image: mp['kebab-qoot'] }),
+  item('grills', 'kebab-urfali', 'كباب (أورفلي)', 'Kebab (Urfali)', { sizes: portions(37, 74, 148), image: mp['kebab-urfali'] }),
+  item('grills', 'kebab-iraqi', 'كباب عراقي', 'Iraqi Kebab', { sizes: portions(36, 72, 144), image: mp['kebab-iraqi'] }),
+  item('grills', 'kebab-halabi', 'كباب حلبي', 'Aleppo Kebab', { sizes: portions(36, 72, 144), image: mp['kebab-halabi'] }),
+  item('grills', 'eggplant-kebab', 'كباب الباذنجان', 'Eggplant Kebab', { sizes: portions(36, 72, 144), image: mp['eggplant-kebab'] }),
+  item('grills', 'lamb-chops', 'ريش لحم', 'Lamb Chops', { sizes: portions(37, 74, 148), image: mp['lamb-chops'] }),
+  item('grills', 'awsal-lamb', 'أوصال لحم', 'Lamb Awsal (Cubes)', { sizes: portions(37, 74, 148), image: mp['awsal-lamb'] }),
+  item('grills', 'maalaq', 'معلاق', 'Maalaq', { sizes: portions(32, 64, 128), image: mp['maalaq'] }),
+  item('grills', 'chicken-kebab', 'كباب دجاج', 'Chicken Kebab', { sizes: portions(32, 64, 128), image: mp['chicken-kebab'] }),
+  item('grills', 'shish-tawook', 'شيش طاووق', 'Shish Tawook', { sizes: portions(33, 66, 132), image: mp['shish-tawook'] }),
+  item('grills', 'charcoal-chicken', 'دجاج على الفحم', 'Charcoal Chicken', {
+    sizes: [{ id: 'half', price: 17 }, { id: 'whole', price: 34 }],
+    image: mp['charcoal-chicken'],
+  }),
 
-  // ── Grills ─────────────────────────────────────────────
-  {
-    id: 'masgouf',
-    category: 'grills',
-    name: { ar: 'مسكوف', en: 'Masgouf' },
-    description: {
-      ar: 'سمك مفتوح ومشوي على نار الحطب على الطريقة البغدادية، يُقدّم مع العمبة وخبز التنور.',
-      en: 'Butterflied fish slow-grilled over open wood fire, Baghdad style, with amba and tannour bread.',
-    },
-    price: 160, // PLACEHOLDER
-    image: null,
-    signature: true,
-    chefPick: true,
-  },
-  {
-    id: 'iraqi-kebab',
-    category: 'grills',
-    name: { ar: 'كباب عراقي', en: 'Iraqi Kebab' },
-    description: {
-      ar: 'لحم غنم مفروم مع البصل والبهارات، مشوي على الفحم ويُقدّم مع الطماطة المشوية.',
-      en: 'Minced lamb with onion and spices, charcoal-grilled, with roasted tomato.',
-    },
-    price: 68, // PLACEHOLDER
-    image: null,
-    bestSeller: true,
-  },
-  {
-    id: 'lamb-tikka',
-    category: 'grills',
-    name: { ar: 'تكة لحم', en: 'Lamb Tikka' },
-    description: {
-      ar: 'قطع لحم غنم متبّلة ومشوية على الفحم.',
-      en: 'Marinated lamb cubes grilled over charcoal.',
-    },
-    price: 74, // PLACEHOLDER
-    image: null,
-  },
-  {
-    id: 'chicken-tikka',
-    category: 'grills',
-    name: { ar: 'تكة دجاج', en: 'Chicken Tikka' },
-    description: {
-      ar: 'صدور دجاج متبّلة باللبن والبهارات العراقية.',
-      en: 'Chicken breast marinated in yoghurt and Iraqi spices.',
-    },
-    price: 58, // PLACEHOLDER
-    image: null,
-  },
+  // ── المشكّل ──────────────────────────────────────────── (page 1)
+  item('mixed', 'mixed-grill', 'مشكل مشاوي', 'Mixed Grill', { sizes: portions(34, 68, 136), image: mp['mixed-grill'] }),
+  item('mixed', 'mixed-lamb', 'مشكل لحم', 'Mixed Lamb', { sizes: portions(36, 72, 144), image: mp['mixed-lamb'] }),
+  item('mixed', 'mixed-kebab', 'مشكل كباب', 'Mixed Kebab', { sizes: portions(34, 68, 136), image: mp['mixed-kebab'] }),
+  item('mixed', 'mixed-awsal', 'مشكل أوصال', 'Mixed Awsal', { sizes: portions(34, 68, 136), image: mp['mixed-awsal'] }),
+  item('mixed', 'mixed-chicken', 'مشكل دجاج', 'Mixed Chicken', { sizes: portions(33, 65, 130), image: mp['mixed-chicken'] }),
 
-  // ── Mains ──────────────────────────────────────────────
-  {
-    id: 'quzi',
-    category: 'mains',
-    name: { ar: 'قوزي على تمن', en: 'Quzi on Timman' },
-    description: {
-      ar: 'لحم غنم مطهو ببطء حتى يذوب، على رز عنبر بالمكسرات والزبيب.',
-      en: 'Slow-roasted lamb that falls from the bone, over spiced rice with nuts and raisins.',
-    },
-    price: 145, // PLACEHOLDER
-    image: null,
-    signature: true,
-    chefPick: true,
-    bestSeller: true,
-  },
-  {
-    id: 'tashreeb',
-    category: 'mains',
-    name: { ar: 'تشريب لحم', en: 'Lamb Tashreeb' },
-    description: {
-      ar: 'خبز عراقي منقوع بمرق اللحم والحمّص والنومي بصرة.',
-      en: 'Iraqi bread soaked in rich lamb broth with chickpeas and dried Basra lime.',
-    },
-    price: 72, // PLACEHOLDER
-    image: null,
-    chefPick: true,
-  },
-  {
-    id: 'tepsi',
-    category: 'mains',
-    name: { ar: 'تبسي باذنجان', en: 'Tepsi Baytinijan' },
-    description: {
-      ar: 'طبقات من الباذنجان والكفتة والطماطة والبطاطا، مخبوزة في الفرن.',
-      en: 'Layers of aubergine, kofta, tomato and potato, baked in the oven.',
-    },
-    price: 66, // PLACEHOLDER
-    image: null,
-  },
-  {
-    id: 'iraqi-biryani',
-    category: 'mains',
-    name: { ar: 'برياني عراقي', en: 'Iraqi Biryani' },
-    description: {
-      ar: 'رز بالبهارات العراقية مع الدجاج والشعرية والبازلاء والمكسرات.',
-      en: 'Spiced rice with chicken, vermicelli, peas and toasted nuts.',
-    },
-    price: 62, // PLACEHOLDER
-    image: null,
-  },
-  {
-    id: 'pacha',
-    category: 'mains',
-    name: { ar: 'باجة', en: 'Pacha' },
-    description: {
-      ar: 'الطبق البغدادي التقليدي، يُقدّم على خبز منقوع بالمرق.',
-      en: 'The traditional Baghdadi dish, served over broth-soaked bread.',
-    },
-    price: 70, // PLACEHOLDER
-    image: null,
-  },
+  // ── صواني قوت العراق ─────────────────────────────────── (page 2)
+  item('platters', 'tray-5kg', 'صينية قوت العراق مشكل 5 كيلو', 'Qoot Al Iraq Mixed Platter — 5 kg', {
+    price: 680,
+    description: note('5 مقبلات + 5 لبن خيار + 10 سلطة خضراء — مجاناً', '5 mezze + 5 yoghurt with cucumber + 10 green salads — free'),
+    image: mp['tray-5kg'],
+  }),
+  item('platters', 'tray-4kg', 'صينية قوت العراق مشكل 4 كيلو', 'Qoot Al Iraq Mixed Platter — 4 kg', {
+    price: 544,
+    description: note('4 مقبلات + 4 لبن خيار + 5 سلطة خضراء — مجاناً', '4 mezze + 4 yoghurt with cucumber + 5 green salads — free'),
+    image: mp['tray-4kg'],
+  }),
+  item('platters', 'tray-3kg', 'صينية قوت العراق مشكل 3 كيلو', 'Qoot Al Iraq Mixed Platter — 3 kg', {
+    price: 408,
+    description: note('3 مقبلات + 3 لبن خيار + 3 سلطة خضراء — مجاناً', '3 mezze + 3 yoghurt with cucumber + 3 green salads — free'),
+    image: mp['tray-3kg'],
+  }),
+  item('platters', 'tray-2kg', 'صينية قوت العراق مشكل 2 كيلو', 'Qoot Al Iraq Mixed Platter — 2 kg', {
+    price: 272,
+    description: note('2 مقبلات + 2 لبن خيار + 2 سلطة خضراء — مجاناً', '2 mezze + 2 yoghurt with cucumber + 2 green salads — free'),
+    image: mp['tray-2kg'],
+  }),
 
-  // ── Desserts ───────────────────────────────────────────
-  {
-    id: 'kahi-geymar',
-    category: 'desserts',
-    name: { ar: 'كاهي وقيمر', en: 'Kahi & Geymar' },
-    description: {
-      ar: 'معجنات رقيقة مقرمشة بالقطر، تُقدّم مع القيمر العراقي.',
-      en: 'Flaky syrup-glazed pastry with Iraqi clotted cream.',
-    },
-    price: 34, // PLACEHOLDER
-    image: null,
-    chefPick: true,
-  },
-  {
-    id: 'kleicha',
-    category: 'desserts',
-    name: { ar: 'كليجة', en: 'Kleicha' },
-    description: {
-      ar: 'كعك عراقي بالتمر والهيل.',
-      en: 'Iraqi date and cardamom pastries.',
-    },
-    price: 26, // PLACEHOLDER
-    image: null,
-  },
-  {
-    id: 'zalabia',
-    category: 'desserts',
-    name: { ar: 'زلابية', en: 'Zalabia' },
-    description: {
-      ar: 'حلوى مقلية مقرمشة بالقطر.',
-      en: 'Crisp fried spirals soaked in syrup.',
-    },
-    price: 24, // PLACEHOLDER
-    image: null,
-  },
+  // ── الأطباق العراقية ─────────────────────────────────── (pages 1 & 2)
+  item('iraqi', 'masgouf', 'سمج مسكوف', 'Masgouf Fish', {
+    price: 95,
+    description: note('أرز + طحينة + سلطة خضراء + سلطة حارة', 'Rice + tahini + green salad + spicy salad'),
+    image: photos.masgouf,
+  }),
+  item('iraqi', 'dolma', 'دولمة عراقية', 'Iraqi Dolma', { price: 45, image: mp['dolma'] }),
+  item('iraqi', 'whole-chicken-timman', 'حبة دجاج مع تمن', 'Whole Chicken with Rice', { price: 46 }),
+  item('iraqi', 'half-chicken-timman', 'نصف حبة دجاج مع تمن', 'Half Chicken with Rice', { price: 23 }),
+  item('iraqi', 'hamees-qoot', 'حميس (قوت العراق)', 'Hamees (Qoot Al Iraq)', { price: 35 }),
+  item('iraqi', 'hamees-chicken', 'حميس دجاج بالفرن', 'Oven Chicken Hamees', { price: 32 }),
+  item('iraqi', 'awsal-lamb-oven', 'أوصال لحم بالفرن', 'Oven Lamb Awsal', { price: 36 }),
+  item('iraqi', 'awsal-chicken-oven', 'أوصال دجاج بالفرن', 'Oven Chicken Awsal', { price: 32 }),
+  item('iraqi', 'tawaya', 'طواية عراقية', 'Iraqi Tawaya', { price: 35 }),
+  item('iraqi', 'kofta-tahini', 'كفتة لحم (طحينة)', 'Lamb Kofta (Tahini)', { price: 33, description: note('الطحينة اختياري', 'Tahini optional') }),
 
-  // ── Drinks ─────────────────────────────────────────────
-  {
-    id: 'iraqi-chai',
-    category: 'drinks',
-    name: { ar: 'شاي عراقي بالهيل', en: 'Iraqi Cardamom Chai' },
-    description: {
-      ar: 'شاي مُهيّل يُقدّم في الإستكان.',
-      en: 'Cardamom-scented black tea served in an istikan glass.',
-    },
-    price: 9, // PLACEHOLDER
-    image: null,
-  },
-  {
-    id: 'noomi-basra',
-    category: 'drinks',
-    name: { ar: 'نومي بصرة', en: 'Noomi Basra' },
-    description: {
-      ar: 'منقوع الليمون الأسود المجفف، ساخن أو بارد.',
-      en: 'Dried black lime infusion, served hot or iced.',
-    },
-    price: 14, // PLACEHOLDER
-    image: null,
-  },
-  {
-    id: 'zbeeb',
-    category: 'drinks',
-    name: { ar: 'شربت زبيب', en: 'Zbeeb Sherbet' },
-    description: {
-      ar: 'شراب الزبيب البارد التقليدي.',
-      en: 'Traditional chilled raisin sherbet.',
-    },
-    price: 16, // PLACEHOLDER
-    image: null,
-  },
-  {
-    id: 'shanina',
-    category: 'drinks',
-    name: { ar: 'شنينة', en: 'Shanina' },
-    description: {
-      ar: 'لبن عراقي بارد ومنعش.',
-      en: 'Chilled, lightly salted Iraqi yoghurt drink.',
-    },
-    price: 12, // PLACEHOLDER
-    image: null,
-  },
+  // ── المقبّلات الباردة ─────────────────────────────────── (page 2)
+  item('cold-mezze', 'hummus', 'حمص', 'Hummus', { sizes: sml(8, 16, 30) }),
+  item('cold-mezze', 'hummus-beetroot', 'حمص شمندر', 'Beetroot Hummus', { sizes: sml(10, 20, 30) }),
+  item('cold-mezze', 'mutabbal', 'متبل', 'Mutabbal', { sizes: sml(8, 16, 30) }),
+  item('cold-mezze', 'mutabbal-beetroot', 'متبل شمندر', 'Beetroot Mutabbal', { sizes: sml(10, 20, 30) }),
+  item('cold-mezze', 'mix-plate', 'صحن ميكس', 'Mix Plate', { sizes: sml(8, 16, 30) }),
+  item('cold-mezze', 'baba-ghanouj', 'بابا غنوج', 'Baba Ghanouj', { sizes: sml(8, 16, 30) }),
+  item('cold-mezze', 'vine-leaves', 'ورق عنب', 'Vine Leaves', { sizes: sml(10, 20, 30) }),
+  item('cold-mezze', 'mezze', 'مقبلات', 'Mezze', { sizes: sml(10, 18, 30) }),
+
+  // ── السلطات ──────────────────────────────────────────── (page 2)
+  item('salads', 'tabbouleh', 'تبولة', 'Tabbouleh', { sizes: sml(8, 16, 30) }),
+  item('salads', 'fattoush', 'سلطة فتوش', 'Fattoush Salad', { sizes: sml(12, 20, 30) }),
+  item('salads', 'corn-salad', 'سلطة ذرة', 'Corn Salad', { sizes: sml(8, 16, 30) }),
+  item('salads', 'green-salad', 'سلطة خضراء', 'Green Salad', { sizes: sml(5, 10, 20) }),
+  item('salads', 'olive-salad', 'سلطة زيتون', 'Olive Salad', { sizes: sml(8, 16, 30) }),
+  item('salads', 'russian-salad', 'سلطة روسية', 'Russian Salad', { sizes: sml(8, 16, 30) }),
+
+  // ── المقبّلات الساخنة ─────────────────────────────────── (page 2)
+  item('hot-mezze', 'kubba-fried', 'كبة مقلية', 'Fried Kubba', { price: 15, image: mp['kubba-fried'] }),
+  item('hot-mezze', 'kubba-grilled', 'كبة مشوية', 'Grilled Kubba', { price: 22 }),
+  item('hot-mezze', 'fries', 'بطاطس', 'Fries', { sizes: sl(7, 12) }),
+  item('hot-mezze', 'mutabbal-meat', 'متبل باللحم', 'Mutabbal with Meat', { price: 28 }),
+  item('hot-mezze', 'hummus-meat', 'حمص باللحم', 'Hummus with Meat', { price: 28 }),
+
+  // ── المعجّنات ─────────────────────────────────────────── (page 2)
+  item('pastries', 'arayes', 'عرائس لحم', 'Meat Arayes', { price: 30 }),
+  item('pastries', 'muhammara', 'محمرة', 'Muhammara', { sizes: sl(10, 25) }),
+  item('pastries', 'muhammara-kashkaval', 'محمرة بقشقوان', 'Muhammara with Kashkaval', { sizes: sl(12, 30) }),
+  item('pastries', 'lahm-ajeen-veg', 'لحم بعجين الخضار', 'Lahm bi Ajeen with Vegetables', { sizes: sl(12, 30) }),
+  item('pastries', 'lahm-ajeen-pomegranate', 'لحم بعجين دبس الرمان', 'Lahm bi Ajeen with Pomegranate Molasses', { sizes: sl(12, 30) }),
+
+  // ── الساندويتشات ──────────────────────────────────────── (page 2)
+  item('sandwiches', 'sandwich-awsal', 'ساندويتش أوصال لحم', 'Lamb Awsal Sandwich', { sizes: sl(9, 17), image: mp['sandwich-awsal'] }),
+  item('sandwiches', 'sandwich-kebab', 'ساندويتش كباب لحم', 'Lamb Kebab Sandwich', { sizes: sl(8, 15) }),
+  item('sandwiches', 'sandwich-shish', 'ساندويتش شيش طاووق', 'Shish Tawook Sandwich', { sizes: sl(7, 14), image: mp['sandwich-shish'] }),
+  item('sandwiches', 'sandwich-chicken-kebab', 'ساندويتش كباب دجاج', 'Chicken Kebab Sandwich', { sizes: sl(7, 14) }),
+
+  // ── العصائر والمشروبات ─────────────────────────────────── (page 2)
+  item('drinks', 'cocktail-qoot', 'كوكتيل قوت العراق', 'Qoot Al Iraq Cocktail', { sizes: sml(7, 18, 25) }),
+  item('drinks', 'orange-press', 'برتقال كبس', 'Pressed Orange', { sizes: sml(9, 25, 33) }),
+  item('drinks', 'orange-blend', 'برتقال خلاط', 'Blended Orange', { sizes: sml(7, 18, 25) }),
+  item('drinks', 'orange-carrot', 'برتقال جزر', 'Orange & Carrot', { sizes: sml(7, 18, 25) }),
+  item('drinks', 'banana-milk', 'موز بالحليب', 'Banana with Milk', { sizes: sml(7, 18, 25) }),
+  item('drinks', 'lemon-mint', 'ليمون نعناع', 'Lemon & Mint', { sizes: sml(7, 18, 25) }),
+  item('drinks', 'lemon', 'ليمون', 'Lemon', { sizes: sml(7, 18, 25) }),
+  item('drinks', 'pomegranate', 'رمان', 'Pomegranate', { sizes: sml(7, 18, 25) }),
+  item('drinks', 'mango', 'مانجا', 'Mango', { sizes: sml(7, 18, 25) }),
+  item('drinks', 'apple', 'تفاح', 'Apple', { sizes: sml(7, 18, 25) }),
+  item('drinks', 'strawberry', 'فراولة', 'Strawberry', { sizes: sml(7, 18, 25) }),
+  item('drinks', 'avocado', 'افوكادو', 'Avocado', { sizes: sml(9, 25, 33) }),
+  item('drinks', 'guava', 'جوافة', 'Guava', { sizes: sml(7, 18, 25) }),
+  item('drinks', 'pineapple', 'اناناس', 'Pineapple', { sizes: sml(7, 18, 25) }),
+  item('drinks', 'kids-juice', 'عصير قوت للاطفال', 'Qoot Kids’ Juice', { sizes: sml(9, 25, 33) }),
+  item('drinks', 'soft-drink', 'مشروب غازي', 'Soft Drink', { sizes: [{ id: 's', price: 3.5 }, { id: 'm', price: 5 }] }),
+  item('drinks', 'water-nova', 'مياه نوفا', 'Nova Water', { sizes: [{ id: 's', price: 1 }] }),
+  item('drinks', 'kinza', 'كينزا', 'Kinza', { sizes: [{ id: 's', price: 2.5 }] }),
 ];
 
-export const menuById = Object.fromEntries(menuItems.map((item) => [item.id, item]));
+export const menuById = Object.fromEntries(menuItems.map((i) => [i.id, i]));
 
-/** "Our Recommendations": signature dishes first, then the remaining best sellers. */
-export const recommendations = [
-  ...menuItems.filter((i) => i.signature),
-  ...menuItems.filter((i) => i.bestSeller && !i.signature),
-];
-export const chefPicks = menuItems.filter((i) => i.chefPick);
+/**
+ * Orderable units. A cart key is the item id, or `<itemId>:<sizeId>` for sized items.
+ * Prices are always read from here, never from storage.
+ */
+export const orderables = Object.fromEntries(
+  menuItems.flatMap((i) =>
+    i.sizes
+      ? i.sizes.map((s) => [`${i.id}:${s.id}`, { key: `${i.id}:${s.id}`, item: i, size: s.id, price: s.price }])
+      : [[i.id, { key: i.id, item: i, size: null, price: i.price }]],
+  ),
+);
+
+/** Lowest price of an item (for "from" labels). */
+export const priceFrom = (i) => (i.sizes ? Math.min(...i.sizes.map((s) => s.price)) : i.price);
+
+/** "Our Recommendations" (section not on the page): the printed menu marks no signature dishes. */
+export const recommendations = menuItems.filter((i) => i.signature);
