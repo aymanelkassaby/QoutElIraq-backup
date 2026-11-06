@@ -264,10 +264,27 @@ const t = useTranslations(lang);
   }
 
   @media (max-width: 959px) {
-    /* Text sits over the centre of the frame on small screens */
+    /* Full-screen hero on phones/tablets; 100vh first for browsers without svh support */
+    .hero {
+      min-height: 100vh;
+      min-height: 100svh;
+    }
+
+    /* Pin the film to every edge of the hero so it always fills it edge to edge (incl. iOS Safari),
+       cropped from the centre of the 16:9 frame, where the food and the closing logo sit */
+    .hero__video {
+      position: absolute;
+      inset: 0;
+      display: block;
+      object-fit: cover;
+      object-position: 50% 50%;
+    }
+
+    /* Text sits over the centre of the frame on small screens; the fade into the next section is kept short
+       so the film reaches the bottom of the screen instead of ending in a solid band */
     .hero__overlay {
       background:
-        linear-gradient(to bottom, rgb(50 12 21 / 0.5) 0%, rgb(50 12 21 / 0.42) 45%, rgb(50 12 21 / 0.5) 82%, var(--burgundy-950) 100%);
+        linear-gradient(to bottom, rgb(50 12 21 / 0.55) 0%, rgb(50 12 21 / 0.45) 45%, rgb(50 12 21 / 0.5) 90%, var(--burgundy-950) 100%);
     }
 
     .hero__content {
