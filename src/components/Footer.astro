@@ -99,7 +99,7 @@ const year = new Date().getFullYear();
           </li>
           <li>
             <Clock aria-hidden="true" />
-            <span>{siteConfig.hours[lang]}</span>
+            <span>{siteConfig.hours[lang].map(([days, times], i) => (<>{i > 0 && <br />}{days}: <span style='white-space: nowrap'>{times}</span></>))}</span>
           </li>
         </ul>
       </div>

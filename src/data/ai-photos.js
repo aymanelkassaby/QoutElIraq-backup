@@ -11,7 +11,6 @@ export const aiPhotos = Object.fromEntries(
     // replaced by real photos from the printed menu (dish-photos.js): hummus-beetroot, baba-ghanouj,
     // half/whole-chicken-timman, hummus-meat, mutabbal-meat, sandwich-kebab
     'fries',
-    'kubba-grilled',
     'banana-milk',
     'lemon-mint',
     'lemon',

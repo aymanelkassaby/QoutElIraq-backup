@@ -16,6 +16,8 @@ const treated = (path) => photo(path, 2400, 1600, [600, 800, 1920], ['webp']);
 export const photos = {
   // Menu items
   masgouf: photo('/images/menu/masgouf', 4180, 6264),
+  // Same masgouf shot, fish and platter cut out and placed on the shared stone like the other menu photos
+  masgoufStone: photo('/images/menu/masgouf-stone', 1200, 800, [600, 800], ['webp']),
   lambTikka: photo('/images/menu/lamb-tikka', 2576, 1717),
   chickenTikka: photo('/images/menu/chicken-tikka', 6264, 4180),
   iraqiKebab: photo('/images/menu/iraqi-kebab', 2576, 1717),

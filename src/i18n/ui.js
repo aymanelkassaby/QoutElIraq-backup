@@ -11,7 +11,7 @@ const ui = {
   ar: {
     'meta.title': 'قوت العراق | مطعم عراقي فاخر في السعودية',
     'meta.description':
-      'قوت العراق — تجربة طعام عراقية فاخرة في المملكة العربية السعودية. مسكوف على الحطب، قوزي، دولمة، وأطباق بغدادية أصيلة. اطلب الآن عبر واتساب.',
+      'قوت العراق — تجربة طعام عراقية فاخرة في المملكة العربية السعودية. مسكوف على الحطب، قوزي، دولمة، وأطباق عراقية أصيلة. اطلب الآن عبر واتساب.',
     'preview.notice': 'نسخة معاينة — القائمة والأسعار والصور بيانات تجريبية مؤقتة.',
     'skip': 'تخطَّ إلى المحتوى',
 
@@ -27,7 +27,7 @@ const ui = {
     'nav.switchLang': 'English',
     'nav.switchLangLabel': 'Switch to English',
 
-    'hero.eyebrow': 'مطبخ بغدادي أصيل · في قلب المملكة',
+    'hero.eyebrow': 'مطبخ عراقي أصيل · في قلب المملكة',
     'hero.title': 'مائدة العراق،<br/>بروحٍ فاخرة',
     'hero.subtitle':
       'من ضفاف دجلة إلى مائدتكم: وصفات توارثتها الأجيال، تُقدَّم بعناية وكرم الضيافة العراقية.',
@@ -124,7 +124,7 @@ const ui = {
     'reviews.note': 'يعرض Google هنا حتى 5 تقييمات يختارها بنفسه، وقد لا تكون الأحدث. كل التقييمات متاحة على خرائط Google.',
     'reviews.source': 'التقييمات من',
 
-    'footer.about': 'مطعم عراقي فاخر يقدّم أصالة المطبخ البغدادي في المملكة العربية السعودية.',
+    'footer.about': 'مطعم عراقي فاخر يقدّم أصالة المطبخ العراقي في المملكة العربية السعودية.',
     'footer.explore': 'استكشف',
     'footer.contact': 'تواصل معنا',
     'footer.location': 'العنوان',
@@ -185,7 +185,7 @@ const ui = {
   en: {
     'meta.title': 'Qoot Al Iraq | Fine Iraqi Dining in Saudi Arabia',
     'meta.description':
-      'Qoot Al Iraq — a fine Iraqi dining experience in Saudi Arabia. Wood-fired masgouf, quzi, dolma and authentic Baghdadi dishes. Order via WhatsApp.',
+      'Qoot Al Iraq — a fine Iraqi dining experience in Saudi Arabia. Wood-fired masgouf, quzi, dolma and authentic Iraqi dishes. Order via WhatsApp.',
     'preview.notice': 'Preview build — menu, prices and photography are temporary sample content.',
     'skip': 'Skip to content',
 
@@ -201,7 +201,7 @@ const ui = {
     'nav.switchLang': 'العربية',
     'nav.switchLangLabel': 'التبديل إلى العربية',
 
-    'hero.eyebrow': 'Authentic Baghdadi cuisine · in the heart of the Kingdom',
+    'hero.eyebrow': 'Authentic Iraqi cuisine · in the heart of the Kingdom',
     'hero.title': 'The Iraqi table,<br/><em>refined</em>',
     'hero.subtitle':
       'From the banks of the Tigris to your table — recipes passed down through generations, served with the warmth of Iraqi hospitality.',
@@ -294,7 +294,7 @@ const ui = {
     'reviews.note': 'Google provides up to 5 reviews here, selected by Google and not necessarily the newest. All reviews are on Google Maps.',
     'reviews.source': 'Reviews from',
 
-    'footer.about': 'A fine Iraqi restaurant bringing authentic Baghdadi cuisine to Saudi Arabia.',
+    'footer.about': 'A fine Iraqi restaurant bringing authentic Iraqi cuisine to Saudi Arabia.',
     'footer.explore': 'Explore',
     'footer.contact': 'Contact',
     'footer.location': 'Address',

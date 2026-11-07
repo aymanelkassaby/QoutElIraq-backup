@@ -30,7 +30,7 @@ const { location, contact, hours } = siteConfig;
           </li>
           <li>
             <Clock aria-hidden="true" />
-            <span>{hours[lang]}</span>
+            <span>{hours[lang].map(([days, times], i) => (<>{i > 0 && <br />}{days}: <span style='white-space: nowrap'>{times}</span></>))}</span>
           </li>
           <li>
             <Phone aria-hidden="true" />

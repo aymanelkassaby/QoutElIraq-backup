@@ -39,5 +39,6 @@ export const dishPhotos = Object.fromEntries(
     'hummus-beetroot', // p24 «حمص شمندر»
     'baba-ghanouj', // p24 «بابا غنوج»
     'green-salad', // p25 «سلطة خضراء»
+    'kubba-grilled', // owner's photo «كبة مشوية على الفحم» (2026-11-08), replaces the AI image
   ].map((id) => [id, photo(id)]),
 );

@@ -95,7 +95,7 @@ export const menuItems = [
   item('iraqi', 'masgouf', 'سمج مسكوف', 'Masgouf Fish', {
     price: 95,
     description: note('أرز + طحينة + سلطة خضراء + سلطة حارة', 'Rice + tahini + green salad + spicy salad'),
-    image: photos.masgouf,
+    image: photos.masgoufStone,
   }),
   item('iraqi', 'dolma', 'دولمة عراقية', 'Iraqi Dolma', { price: 45, image: mp['dolma'] }),
   item('iraqi', 'whole-chicken-timman', 'حبة دجاج مع تمن', 'Whole Chicken with Rice', { price: 46 }),
@@ -127,7 +127,7 @@ export const menuItems = [
 
   // ── المقبّلات الساخنة ─────────────────────────────────── (page 2)
   item('hot-mezze', 'kubba-fried', 'كبة مقلية', 'Fried Kubba', { price: 15, image: mp['kubba-fried'] }),
-  item('hot-mezze', 'kubba-grilled', 'كبة مشوية', 'Grilled Kubba', { price: 22 }),
+  item('hot-mezze', 'kubba-grilled', 'كبة مشوية على الفحم', 'Charcoal-Grilled Kubba', { price: 22 }),
   item('hot-mezze', 'fries', 'بطاطس', 'Fries', { sizes: sl(7, 12) }),
   item('hot-mezze', 'mutabbal-meat', 'متبل باللحم', 'Mutabbal with Meat', { price: 28 }),
   item('hot-mezze', 'hummus-meat', 'حمص باللحم', 'Hummus with Meat', { price: 28 }),

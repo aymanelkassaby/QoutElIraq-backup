@@ -40,10 +40,10 @@ export const siteConfig = {
     email: '', // PLACEHOLDER e.g. 'hello@yourdomain.sa'
   },
 
-  // Opening hours as they appear on the site (footer + location section).
+  // Opening hours as they appear on the site (footer + location section), one schedule per line: [days, times].
   hours: {
-    ar: 'يومياً: 12:00 ظهراً – 2:00 فجراً',
-    en: 'Daily: 12:00 PM – 2:00 AM',
+    ar: [['السبت – الأربعاء', '12:00 ظهراً – 1:00 فجراً'], ['الخميس والجمعة', '12:00 ظهراً – 2:00 فجراً']],
+    en: [['Sat – Wed', '12:00 PM – 1:00 AM'], ['Thu & Fri', '12:00 PM – 2:00 AM']],
   },
 
   social: {

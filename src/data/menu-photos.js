@@ -10,7 +10,7 @@ export const menuPhotos = {
   'chicken-kebab': { path: '/images/menu/chicken-kebab', width: 1200, height: 800, widths: [600, 800], formats: ['webp'] },
   'mixed-lamb': { path: '/images/menu/mixed-lamb', width: 1200, height: 800, widths: [600, 800], formats: ['webp'] },
   'awsal-lamb': { path: '/images/menu/awsal-lamb', width: 1200, height: 800, widths: [600, 800], formats: ['webp'] },
-  'mixed-grill': { path: '/images/menu/mixed-grill', width: 821, height: 548, widths: [600, 800], formats: ['webp'] },
+  'mixed-grill': { path: '/images/menu/mixed-grill', width: 1200, height: 800, widths: [600, 800], formats: ['webp'] },
   'shish-tawook': { path: '/images/menu/shish-tawook', width: 1200, height: 800, widths: [600, 800], formats: ['webp'] },
   'eggplant-kebab': { path: '/images/menu/eggplant-kebab', width: 1200, height: 800, widths: [600, 800], formats: ['webp'] },
   'mixed-awsal': { path: '/images/menu/mixed-awsal', width: 1200, height: 800, widths: [600, 800], formats: ['webp'] },
