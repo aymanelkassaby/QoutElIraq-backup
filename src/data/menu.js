@@ -22,7 +22,7 @@
 import { photos } from './images.js';
 import { menuPhotos as mp } from './menu-photos.js';
 import { dishPhotos } from './dish-photos.js';
-import { aiPhotos } from './ai-photos.js';
+import { aiPhotos, aiDrinksLineup } from './ai-photos.js';
 import { logoFallback } from './logo-fallback.js';
 
 const sml = (s, m, l) => [{ id: 's', price: s }, { id: 'm', price: m }, { id: 'l', price: l }];
@@ -31,7 +31,7 @@ const portions = (one, two, group) => [{ id: 'p1', price: one }, { id: 'p2', pri
 
 export const categories = [
   { id: 'grills', name: { ar: 'المشاوي', en: 'Grills' }, image: mp['kebab-qoot'] },
-  { id: 'mixed', name: { ar: 'المشكّل', en: 'Mixed Grills' }, image: photos.grills },
+  { id: 'mixed', name: { ar: 'المشكّل', en: 'Mixed Grills' }, image: mp['cat-mixed'] },
   { id: 'platters', name: { ar: 'صواني قوت العراق', en: 'Qoot Al Iraq Platters' }, image: mp['tray-5kg'] },
   { id: 'iraqi', name: { ar: 'الأطباق العراقية', en: 'Iraqi Dishes' }, image: mp['cat-iraqi'] },
   { id: 'cold-mezze', name: { ar: 'المقبّلات الباردة', en: 'Cold Mezze' }, image: mp['cat-cold-mezze'] },
@@ -39,7 +39,7 @@ export const categories = [
   { id: 'hot-mezze', name: { ar: 'المقبّلات الساخنة', en: 'Hot Appetizers' }, image: photos.starters },
   { id: 'pastries', name: { ar: 'المعجّنات', en: 'Oven Pastries' }, image: mp['cat-pastries'] },
   { id: 'sandwiches', name: { ar: 'الساندويتشات', en: 'Sandwiches' }, image: mp['sandwich-shish'] },
-  { id: 'drinks', name: { ar: 'العصائر والمشروبات', en: 'Juices & Drinks' }, image: mp['cat-drinks'] },
+  { id: 'drinks', name: { ar: 'العصائر والمشروبات', en: 'Juices & Drinks' }, image: aiDrinksLineup },
 ];
 
 const item = (category, id, ar, en, rest) => ({ id, category, name: { ar, en }, description: null, image: dishPhotos[id] ?? aiPhotos[id] ?? logoFallback, ...rest });

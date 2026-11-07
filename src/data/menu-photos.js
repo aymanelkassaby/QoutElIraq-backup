@@ -32,5 +32,7 @@ export const menuPhotos = {
   'cat-cold-mezze': { path: '/images/menu/cat-cold-mezze', width: 1200, height: 800, widths: [600, 800], formats: ['webp'] },
   'cat-salads': { path: '/images/menu/cat-salads', width: 1200, height: 800, widths: [600, 800], formats: ['webp'] },
   'cat-pastries': { path: '/images/menu/cat-pastries', width: 1200, height: 800, widths: [600, 800], formats: ['webp'] },
+  // IMG_7158 mixed-grill platter (was photos.grills on its own dark backdrop), placed on the shared stone
+  'cat-mixed': { path: '/images/menu/cat-mixed', width: 1200, height: 800, widths: [600, 800], formats: ['webp'] },
   'cat-drinks': { path: '/images/menu/cat-drinks', width: 1200, height: 800, widths: [600, 800], formats: ['webp'] },
 };

@@ -21,3 +21,10 @@ export const aiPhotos = Object.fromEntries(
     'pomegranate',
   ].map((id) => [id, photo(id)]),
 );
+
+/**
+ * Homepage «العصائر والمشروبات» category card: a lineup composed from six of the AI juice images above
+ * (lemon, orange-carrot, banana-milk, lemon-mint, orange-press, pomegranate) on the shared stone.
+ * AI-made, not a photograph — replace with a real shot of the juices when one exists.
+ */
+export const aiDrinksLineup = photo('cat-drinks-lineup');

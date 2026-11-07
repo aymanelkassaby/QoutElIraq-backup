@@ -100,12 +100,12 @@ export const siteConfig = {
     height: 1350,
   },
 
+  // v2: edited from the owner's 8 WhatsApp clips (2026-11-07) — counter, booths, hall, stone wall, tea service,
+  // painting, «العراق» poster. 4:5, silent, 18.8 s loop. The clips are 832×464, so one 720×900 file serves all
+  // screens (a 1080 version would add bytes, not detail). Recipe: /media/moments-video/edit-recipe-v2.mjs.
   momentsVideo: {
-    poster: '/videos/moments-poster.webp',
-    sources: [
-      { src: '/videos/moments-720.mp4', width: 720 },
-      { src: '/videos/moments-1080.mp4', width: 1080 },
-    ],
+    poster: '/videos/moments-v2-poster.webp',
+    sources: [{ src: '/videos/moments-v2-720.mp4', width: 720 }],
     width: 1080,
     height: 1350,
   },
