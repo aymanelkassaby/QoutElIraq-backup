@@ -8,15 +8,10 @@ const photo = (id) => ({ path: `/images/menu-ai/${id}`, width: 1200, height: 800
 
 export const aiPhotos = Object.fromEntries(
   [
-    'hummus-beetroot',
-    'baba-ghanouj',
+    // replaced by real photos from the printed menu (dish-photos.js): hummus-beetroot, baba-ghanouj,
+    // half/whole-chicken-timman, hummus-meat, mutabbal-meat, sandwich-kebab
     'fries',
-    'half-chicken-timman',
-    'whole-chicken-timman',
-    'hummus-meat',
     'kubba-grilled',
-    'mutabbal-meat',
-    'sandwich-kebab',
     'banana-milk',
     'lemon-mint',
     'lemon',
