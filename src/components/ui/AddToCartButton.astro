@@ -13,8 +13,10 @@ const { item, lang, size, class: className } = Astro.props;
 const t = useTranslations(lang);
 const key = size ? `${item.id}:${size.id}` : item.id;
 const label = size ? `${t(`size.${size.id}`)} · ${formatPrice(size.price, lang)}` : t('menu.add');
+// Serving-size hint, shown on the quarter-kilo portion only
+const note = size?.id === 'p1' ? t('size.p1Note') : null;
 const aria = size
-  ? t('menu.addSizeAria', { name: item.name[lang], size: t(`size.${size.id}`) })
+  ? t('menu.addSizeAria', { name: item.name[lang], size: t(`size.${size.id}`) }) + (note ? ` (${note})` : '')
   : t('menu.addAria', { name: item.name[lang] });
 ---
 
@@ -27,5 +29,39 @@ const aria = size
   aria-label={aria}
 >
   <Plus aria-hidden="true" />
-  <span data-add-label>{label}</span>
+  {
+    note ? (
+      <span class="add-btn__text">
+        <span data-add-label>{label}</span>
+        <span class="add-btn__note">{note}</span>
+      </span>
+    ) : (
+      <span data-add-label>{label}</span>
+    )
+  }
 </button>
+
+<style>
+  /* Label on top, the small serving note underneath; the + icon stays beside them */
+  .add-btn__text {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.1rem;
+    line-height: 1.25;
+  }
+
+  .add-btn__note {
+    color: var(--color-text-muted);
+    font-size: 0.7rem;
+    font-weight: var(--fw-regular, 400);
+    letter-spacing: 0.01em;
+    transition: color var(--dur-fast);
+  }
+
+  :global(.add-btn:hover) .add-btn__note,
+  :global(.add-btn.is-added) .add-btn__note {
+    color: var(--burgundy-950);
+    opacity: 0.75;
+  }
+</style>
