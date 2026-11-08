@@ -14,7 +14,8 @@
  *  description  → only text printed on the menu (e.g. what comes with the dish); null when none
  *  image        → a photo from the printed menu (menu-photos.js), the restaurant shoot (dish-photos.js) or
  *                 data/images.js; then an AI-generated photo (ai-photos.js); without one, the official
- *                 logo on the stone surface (logo-fallback.js) until a real photo exists
+ *                 logo on the stone surface (logo-fallback.js) until a real photo exists;
+ *                 null for the categories in `textOnlyCategories` (juices & drinks)
  *
  * Category `id` doubles as the menu-page anchor (/menu/#grills). Category `image` is the
  * landing-page category card photo.
@@ -42,7 +43,18 @@ export const categories = [
   { id: 'drinks', name: { ar: 'العصائر والمشروبات', en: 'Juices & Drinks' }, image: aiDrinksLineup },
 ];
 
-const item = (category, id, ar, en, rest) => ({ id, category, name: { ar, en }, description: null, image: dishPhotos[id] ?? aiPhotos[id] ?? logoFallback, ...rest });
+// Categories listed without product photos (no complete set of real photos yet): items get `image: null`
+// and the menu page shows them as a text list. The image files themselves are kept in /public.
+export const textOnlyCategories = new Set(['drinks']);
+
+const item = (category, id, ar, en, rest) => ({
+  id,
+  category,
+  name: { ar, en },
+  description: null,
+  image: textOnlyCategories.has(category) ? null : (dishPhotos[id] ?? aiPhotos[id] ?? logoFallback),
+  ...rest,
+});
 const note = (ar, en) => ({ ar, en });
 
 export const menuItems = [
