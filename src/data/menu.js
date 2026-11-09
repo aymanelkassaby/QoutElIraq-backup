@@ -115,8 +115,11 @@ export const menuItems = [
     description: note('أرز + طحينة + سلطة خضراء + سلطة حارة', 'Rice + tahini + green salad + spicy salad'),
     image: photos.masgoufStone,
   }),
-  // added by the owner (2026-11-09); no photo of the half fish yet → logo fallback
-  item('iraqi', 'masgouf-half', 'نص سمك مسكوف', 'Half Masgouf Fish', { price: 55 }),
+  // added by the owner (2026-11-09); comes with the same sides as the whole fish (owner, 2026-11-09)
+  item('iraqi', 'masgouf-half', 'نصف سمج مسكوف', 'Half Masgouf Fish', {
+    price: 55,
+    description: note('أرز + طحينة + سلطة خضراء + سلطة حارة', 'Rice + tahini + green salad + spicy salad'),
+  }),
   item('iraqi', 'dolma', 'دولمة عراقية', 'Iraqi Dolma', { price: 45, image: mp['dolma'] }),
   item('iraqi', 'whole-chicken-timman', 'حبة دجاج مع تمن', 'Whole Chicken with Rice', { price: 46 }),
   item('iraqi', 'half-chicken-timman', 'نصف حبة دجاج مع تمن', 'Half Chicken with Rice', { price: 23 }),
