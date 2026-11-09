@@ -106,7 +106,22 @@ const Backward = lang === 'ar' ? ArrowRight : ArrowLeft;
           <p class="field-error" id="co-phone-err" role="alert"></p>
         </div>
 
-        <div class="field">
+        <!-- Two ways to give the address; only the chosen group is shown, validated and sent -->
+        <fieldset class="addr-type">
+          <legend>{t('checkout.addrType')}</legend>
+          <div class="addr-type__options">
+            <label class="addr-type__opt">
+              <input type="radio" name="addrType" value="text" checked data-addr-type />
+              <span>{t('checkout.addrType.text')}</span>
+            </label>
+            <label class="addr-type__opt">
+              <input type="radio" name="addrType" value="national" data-addr-type />
+              <span>{t('checkout.addrType.national')}</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="field" data-addr-group="text">
           <label for="co-address">{t('checkout.address')} <span class="req" aria-hidden="true">*</span></label>
           <textarea
             class="input"
@@ -121,6 +136,48 @@ const Backward = lang === 'ar' ? ArrowRight : ArrowLeft;
             aria-describedby="co-address-err"
             data-error={t('checkout.err.address')}></textarea>
           <p class="field-error" id="co-address-err" role="alert"></p>
+        </div>
+
+        <!-- Saudi National Address (SPL): building # (4 digits), street, secondary # (4 digits), district,
+             city, postal code (5 digits); unit and the short address (4 letters + 4 digits) are optional. -->
+        <div class="na" data-addr-group="national" hidden>
+          <p class="na__hint">{t('checkout.na.hint')}</p>
+          <div class="na__grid">
+            {
+              [
+                { n: 'naBuilding', k: 'building', mode: 'numeric', max: 4, ph: t('checkout.na.fourDigits'), ltr: true, req: true },
+                { n: 'naSecondary', k: 'secondary', mode: 'numeric', max: 4, ph: t('checkout.na.fourDigits'), ltr: true, req: true },
+                { n: 'naStreet', k: 'street', max: 80, req: true, wide: true, ac: 'address-line1' },
+                { n: 'naDistrict', k: 'district', max: 60, req: true, ac: 'address-level3' },
+                { n: 'naCity', k: 'city', max: 60, req: true, ac: 'address-level2' },
+                { n: 'naPostal', k: 'postal', mode: 'numeric', max: 5, ph: t('checkout.na.fiveDigits'), ltr: true, req: true, ac: 'postal-code' },
+                { n: 'naUnit', k: 'unit', max: 10, ltr: true },
+                { n: 'naShort', k: 'short', max: 9, ph: t('checkout.na.shortHint'), ltr: true, wide: true },
+              ].map((f) => (
+                <div class:list={['field', { 'na__wide': f.wide }]}>
+                  <label for={`co-${f.n}`}>
+                    {t(`checkout.na.${f.k}`)}{' '}
+                    {f.req ? <span class="req" aria-hidden="true">*</span> : <span class="optional">{t('checkout.optional')}</span>}
+                  </label>
+                  <input
+                    class="input"
+                    id={`co-${f.n}`}
+                    name={f.n}
+                    type="text"
+                    inputmode={f.mode}
+                    autocomplete={f.ac ?? 'off'}
+                    dir={f.ltr ? 'ltr' : undefined}
+                    maxlength={f.max}
+                    placeholder={f.ph}
+                    required={f.req}
+                    aria-describedby={`co-${f.n}-err`}
+                    data-error={f.req || f.k === 'short' ? t(`checkout.err.na.${f.k}`) : undefined}
+                  />
+                  <p class="field-error" id={`co-${f.n}-err`} role="alert"></p>
+                </div>
+              ))
+            }
+          </div>
         </div>
 
         <div class="field">
@@ -287,6 +344,97 @@ const Backward = lang === 'ar' ? ArrowRight : ArrowLeft;
     padding: var(--space-7) 0;
     text-align: center;
     color: var(--color-text-muted);
+  }
+
+  /* Address method: two equal choices styled like the menu chips */
+  .addr-type {
+    display: grid;
+    gap: var(--space-2);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .addr-type legend {
+    margin-block-end: var(--space-2);
+    padding: 0;
+    color: var(--color-text-soft);
+    font-size: var(--fs-sm);
+  }
+
+  .addr-type__options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-2);
+  }
+
+  .addr-type__opt {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-border);
+    color: var(--color-text-soft);
+    font-size: var(--fs-sm);
+    text-align: center;
+    cursor: pointer;
+    transition:
+      border-color var(--dur-fast),
+      background var(--dur-fast),
+      color var(--dur-fast);
+  }
+
+  .addr-type__opt input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .addr-type__opt:hover {
+    border-color: var(--color-border-strong);
+  }
+
+  .addr-type__opt:has(input:checked) {
+    border-color: var(--gold);
+    background: var(--gold-faint);
+    color: var(--gold-light);
+  }
+
+  .addr-type__opt:has(input:focus-visible) {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+  }
+
+  .na {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .na[hidden],
+  [data-addr-group][hidden] {
+    display: none;
+  }
+
+  .na__hint {
+    color: var(--color-text-muted);
+    font-size: var(--fs-xs);
+  }
+
+  .na__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-3);
+  }
+
+  .na__grid .field {
+    min-width: 0;
+  }
+
+  .na__wide {
+    grid-column: 1 / -1;
   }
 
   .modal__summary {

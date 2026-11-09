@@ -76,11 +76,47 @@ if (modal) {
     return m ? `+966${m[1]}` : null;
   }
 
+  const digits = (v) => toLatinDigits(v).replace(/\s/g, '');
+  /** Short address (SPL): 4 letters + 4 digits, e.g. RRRD2929 */
+  const normalizeShort = (v) => toLatinDigits(v).replace(/[\s-]/g, '').toUpperCase();
+
   const validators = {
     name: (v) => v.trim().length >= 2,
     phone: (v) => normalizePhone(v) !== null,
     address: (v) => v.trim().length >= 8,
+    // Saudi National Address — lengths from SPL (splonline.com.sa/national-address-1)
+    naBuilding: (v) => /^\d{4}$/.test(digits(v)),
+    naSecondary: (v) => /^\d{4}$/.test(digits(v)),
+    naStreet: (v) => v.trim().length >= 2,
+    naDistrict: (v) => v.trim().length >= 2,
+    naCity: (v) => v.trim().length >= 2,
+    naPostal: (v) => /^\d{5}$/.test(digits(v)),
+    naShort: (v) => !v.trim() || /^[A-Z]{4}\d{4}$/.test(normalizeShort(v)),
   };
+
+  /* ── Address method (traditional ↔ National Address) ─ */
+  const groups = form.querySelectorAll('[data-addr-group]');
+  const addrType = () => form.elements.addrType.value;
+
+  function showAddressGroup() {
+    const type = addrType();
+    groups.forEach((g) => {
+      const on = g.dataset.addrGroup === type;
+      g.hidden = !on;
+      // hidden fields are neither required nor validated
+      g.querySelectorAll('input, textarea').forEach((el) => (el.disabled = !on));
+    });
+  }
+  form.addEventListener('change', (e) => {
+    if (e.target.matches('[data-addr-type]')) showAddressGroup();
+  });
+  form.addEventListener('reset', () => setTimeout(showAddressGroup));
+  showAddressGroup();
+
+  const addressFields = () =>
+    addrType() === 'national'
+      ? ['naBuilding', 'naStreet', 'naSecondary', 'naDistrict', 'naCity', 'naPostal', 'naShort']
+      : ['address'];
 
   function validateField(input) {
     const check = validators[input.name];
@@ -103,28 +139,30 @@ if (modal) {
   const sar = (n) => formatPrice(n, 'ar');
 
   function buildMessage(data) {
-    const items = cart
-      .lines()
+    const lines = cart.lines();
+    const items = lines
       .map(
-        ({ item, size, price, qty, lineTotal }, i) =>
-          `${i + 1}. ${lineName(item, size, 'ar')}\n    الكمية: ${qty} × ${sar(price)} = ${sar(lineTotal)}`,
+        ({ item, size, addons, price, qty, lineTotal }, i) =>
+          `${i + 1}. ${lineName(item, size, 'ar', addons)}\n    الكمية: ${qty} × ${sar(price)} = ${sar(lineTotal)}` +
+          (addons.some((a) => a.price === null) ? '\n    (سعر الإضافة يُؤكَّد عبر واتساب)' : ''),
       )
       .join('\n');
     const fee = cart.deliveryFee();
+    const addonTbd = lines.some((l) => l.addons.some((a) => a.price === null));
 
     return [
       `*طلب جديد — ${siteConfig.name.ar}*`,
       '',
       `*الاسم:* ${data.name}`,
       `*الجوال:* ${data.phone}`,
-      `*عنوان التوصيل:* ${data.address}`,
+      ...data.address,
       '',
       '*تفاصيل الطلب:*',
       items,
       '',
       `*المجموع الفرعي:* ${sar(cart.subtotal())}`,
       `*التوصيل:* ${fee === null ? 'يُحدَّد عند التأكيد' : sar(fee)}`,
-      `*الإجمالي:* ${sar(cart.total())}`,
+      `*الإجمالي:* ${sar(cart.total())}${addonTbd ? ' (دون سعر الإضافات)' : ''}`,
       '',
       `*ملاحظات:* ${data.notes || 'لا توجد'}`,
     ].join('\n');
@@ -132,7 +170,7 @@ if (modal) {
 
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    const fields = ['name', 'phone', 'address'].map((n) => form.elements[n]);
+    const fields = ['name', 'phone', ...addressFields()].map((n) => form.elements[n]);
     const invalid = fields.filter((f) => !validateField(f));
     if (invalid.length) {
       invalid[0].focus();
@@ -141,11 +179,26 @@ if (modal) {
     if (cart.count() === 0) return goTo(1);
 
     const fd = new FormData(form);
+    const val = (n) => (fd.get(n) ?? '').toString().trim();
+    const address =
+      addrType() === 'national'
+        ? [
+            '*عنوان التوصيل (العنوان الوطني):*',
+            `رقم المبنى: ${digits(val('naBuilding'))}`,
+            `الشارع: ${val('naStreet')}`,
+            `الرقم الفرعي: ${digits(val('naSecondary'))}`,
+            `الحي: ${val('naDistrict')}`,
+            `المدينة: ${val('naCity')}`,
+            `الرمز البريدي: ${digits(val('naPostal'))}`,
+            ...(val('naUnit') ? [`رقم الشقة/الوحدة: ${toLatinDigits(val('naUnit'))}`] : []),
+            ...(val('naShort') ? [`العنوان المختصر: ${normalizeShort(val('naShort'))}`] : []),
+          ]
+        : [`*عنوان التوصيل:* ${val('address')}`];
     const message = buildMessage({
-      name: fd.get('name').toString().trim(),
-      phone: normalizePhone(fd.get('phone').toString()),
-      address: fd.get('address').toString().trim(),
-      notes: fd.get('notes').toString().trim(),
+      name: val('name'),
+      phone: normalizePhone(val('phone')),
+      address,
+      notes: val('notes'),
     });
     const url = whatsappUrl(message);
     if (!siteConfig.whatsappNumber) console.warn('[checkout] siteConfig.whatsappNumber is not set — WhatsApp will ask the customer to choose a chat.');

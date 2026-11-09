@@ -49,11 +49,11 @@ window.addEventListener('storage', (e) => {
 });
 
 export const cart = {
-  /** @returns {{ id: string, item: object, size: string|null, price: number, qty: number, lineTotal: number }[]} */
+  /** @returns {{ id: string, item: object, size: string|null, addons: {id: string, price: number|null}[], price: number, qty: number, lineTotal: number }[]} */
   lines() {
     return Object.entries(state).map(([id, qty]) => {
-      const { item, size, price } = orderables[id];
-      return { id, item, size, price, qty, lineTotal: price * qty };
+      const { item, size, addons, price } = orderables[id];
+      return { id, item, size, addons, price, qty, lineTotal: price * qty };
     });
   },
 

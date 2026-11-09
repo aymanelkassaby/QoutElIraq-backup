@@ -7,8 +7,12 @@ interface Props {
   name: 'whatsapp' | 'instagram' | 'tiktok' | 'snapchat' | 'x';
   size?: number;
   class?: string;
+  /** Draw the mark in the platform's own colours (footer social links) instead of the text colour. */
+  brand?: boolean;
 }
-const { name, size = 20, class: className } = Astro.props;
+const { name, size = 20, class: className, brand = false } = Astro.props;
+// Official brand colours, readable on the dark burgundy: X and TikTok use their light-on-dark versions.
+const brandFill = { instagram: 'url(#brand-ig-gradient)', tiktok: '#ffffff', snapchat: '#fffc00', x: '#ffffff' };
 
 const paths = {
   whatsapp:
@@ -23,6 +27,27 @@ const paths = {
 };
 ---
 
-<svg class={className} width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+<!-- The WhatsApp mark always uses the official WhatsApp green; the other marks follow the text colour. -->
+<svg
+  class:list={[className, { 'brand-wa': name === 'whatsapp', [`brand-${name}`]: brand }]}
+  width={size}
+  height={size}
+  viewBox="0 0 24 24"
+  fill={name === 'whatsapp' ? 'var(--color-whatsapp)' : brand ? brandFill[name] : 'currentColor'}
+  aria-hidden="true"
+>
+  {
+    brand && name === 'instagram' && (
+      <defs>
+        <radialGradient id="brand-ig-gradient" cx="0.3" cy="1.07" r="1.3">
+          <stop offset="0" stop-color="#fdf497" />
+          <stop offset="0.05" stop-color="#fdf497" />
+          <stop offset="0.45" stop-color="#fd5949" />
+          <stop offset="0.6" stop-color="#d6249f" />
+          <stop offset="0.9" stop-color="#285aeb" />
+        </radialGradient>
+      </defs>
+    )
+  }
   <path d={paths[name]}></path>
 </svg>

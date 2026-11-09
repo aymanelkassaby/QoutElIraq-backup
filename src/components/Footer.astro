@@ -59,8 +59,8 @@ const year = new Date().getFullYear();
           {
             socials.map((s) => (
               <li>
-                <a href={s.url} target="_blank" rel="noopener" aria-label={s.label}>
-                  <BrandIcon name={s.name} size={18} />
+                <a href={s.url} target="_blank" rel="noopener noreferrer" aria-label={s.label}>
+                  <BrandIcon name={s.name} size={18} brand />
                 </a>
               </li>
             ))
@@ -234,6 +234,17 @@ const year = new Date().getFullYear();
     color: var(--burgundy-950);
     background: var(--gold);
     border-color: var(--gold);
+  }
+
+  /* Brand-coloured marks keep their colours on hover, so the circle only lights up softly instead of turning gold */
+  .footer__social a:has(:global(.brand-instagram, .brand-tiktok, .brand-snapchat, .brand-x, .brand-wa)):hover {
+    background: var(--gold-faint);
+    border-color: var(--gold);
+  }
+
+  /* TikTok's cyan / red offset edges around the white note */
+  .footer__social :global(.brand-tiktok) {
+    filter: drop-shadow(-1px -1px 0 #25f4ee) drop-shadow(1px 1px 0 #fe2c55);
   }
 
   .footer__col h2 {

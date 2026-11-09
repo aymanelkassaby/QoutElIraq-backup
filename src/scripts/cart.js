@@ -33,10 +33,11 @@ document.querySelectorAll('dialog').forEach((d) => {
   });
 });
 
-/** Dish name with its size, e.g. "حمص — كبير". */
-export function lineName(item, size, l = lang) {
+/** Dish name with its size and extras, e.g. "حمص — كبير" / "ساندويتش كباب لحم — كبير + إضافة سيخ". */
+export function lineName(item, size, l = lang, addons = []) {
   const d = getDictionary(l);
-  return size ? `${item.name[l]} — ${d[`size.${size}`] ?? size}` : item.name[l];
+  const base = size ? `${item.name[l]} — ${d[`size.${size}`] ?? size}` : item.name[l];
+  return addons.reduce((s, a) => `${s} + ${d[`addon.${a.id}`] ?? a.id}`, base);
 }
 
 /* ── Line items (keyed so focus survives updates) ────── */
@@ -49,13 +50,14 @@ export function renderLines(list) {
     if (!ids.has(li.dataset.id)) li.remove();
   });
 
-  lines.forEach(({ id, item, size, price, qty, lineTotal }) => {
+  lines.forEach(({ id, item, size, addons, price, qty, lineTotal }) => {
     let li = list.querySelector(`.cart-line[data-id="${CSS.escape(id)}"]`);
     if (!li) {
       li = lineTemplate.content.firstElementChild.cloneNode(true);
       li.dataset.id = id;
-      const name = lineName(item, size);
-      li.querySelector('[data-name]').textContent = name;
+      const name = lineName(item, size, lang, addons);
+      const tbd = addons.some((a) => a.price === null);
+      li.querySelector('[data-name]').textContent = tbd ? `${name} (${dict['addon.priceTbd']})` : name;
       li.querySelector('.qty').setAttribute('aria-label', name);
       li.querySelector('[data-action="remove"]').setAttribute('aria-label', `${dict['cart.remove']}: ${name}`);
       list.append(li);
@@ -143,7 +145,9 @@ function announce(msg) {
 document.addEventListener('click', (e) => {
   const addBtn = e.target.closest('[data-add-to-cart]');
   if (addBtn) {
-    const id = addBtn.dataset.addToCart;
+    // ticked optional extras (e.g. «إضافة سيخ») of the same dish turn the key into `<key>+<addonId>`
+    const extra = addBtn.closest('[data-addons-scope]')?.querySelector('[data-addon]:checked')?.value;
+    const id = extra ? `${addBtn.dataset.addToCart}+${extra}` : addBtn.dataset.addToCart;
     cart.add(id);
     const label = addBtn.querySelector('[data-add-label]');
     addBtn.classList.add('is-added');

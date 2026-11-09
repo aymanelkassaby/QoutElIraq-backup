@@ -18,7 +18,6 @@ export const dishPhotos = Object.fromEntries(
     'kofta-tahini',
     'arayes',
     'lahm-ajeen-pomegranate',
-    'hamees-chicken', // «حميس بالفرن» folder, assigned by the owner
     'mix-plate', // «حمص بابا غنوج» folder, assigned by the owner
     'mezze', // «مشكل» folder _MG_0972 (mixed cold-mezze plate), approved by the owner
     'russian-salad', // loose shoot _MG_0807, approved by the owner (replaces the earlier AI image)
@@ -42,3 +41,8 @@ export const dishPhotos = Object.fromEntries(
     'kubba-grilled', // owner's photo «كبة مشوية على الفحم» (2026-11-08), replaces the AI image
   ].map((id) => [id, photo(id)]),
 );
+
+// The dish is ONE chicken on rice, but the printed-menu photo shows two: the right one was removed and its place
+// filled with rice cloned from the same photo (owner-approved 2026-11-09). Master: whole-chicken-timman-one-piece.png;
+// the original two-chicken files are kept unchanged.
+dishPhotos['whole-chicken-timman'] = photo('whole-chicken-timman-one');

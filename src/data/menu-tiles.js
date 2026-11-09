@@ -10,7 +10,6 @@ export const menuTiles = Object.fromEntries(
     'whole-chicken-timman',
     'half-chicken-timman',
     'hamees-qoot',
-    'hamees-chicken',
     'awsal-chicken-oven',
     'tawaya',
     'hummus-beetroot',
