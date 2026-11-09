@@ -43,7 +43,7 @@ const cards = categories
                 <p class="cat-card__alt" lang={altLang} aria-hidden="true">
                   {c.name[altLang]}
                 </p>
-                <p class="cat-card__count">{formatDishCount(c.count, lang)}</p>
+                <p class="cat-card__count">{formatDishCount(c.count, lang, c.id)}</p>
                 <span class="cat-card__cta">
                   {t('cats.browse')}
                   <Forward aria-hidden="true" />

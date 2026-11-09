@@ -47,9 +47,11 @@ export const siteConfig = {
   },
 
   social: {
-    instagram: { handle: '', url: '' }, // PLACEHOLDER e.g. { handle: '@qoot.aliraq', url: 'https://instagram.com/qoot.aliraq' }
-    tiktok: '',
-    snapchat: '',
+    // Official profiles, URLs exactly as supplied by the owner (2026-11-09). Empty = no icon shown.
+    instagram: { handle: '@qootaleiraq.sa', url: 'https://www.instagram.com/qootaleiraq.sa?cplk=MWUyY3Bsam8yd2g1bQ==' },
+    tiktok: 'https://www.tiktok.com/@qootaliraq?_r=1&_t=ZS-9BFINzyDsJS',
+    snapchat:
+      'https://www.snapchat.com/place/مطعم-قوت-العراق/834ca0a0-31f3-4e05-8f35-7a619af77933?share_id=aAOrzbOGwxM&locale=en-US',
     x: '',
   },
 
@@ -100,12 +102,12 @@ export const siteConfig = {
     height: 1350,
   },
 
-  // v2: edited from the owner's 8 WhatsApp clips (2026-11-07) — counter, booths, hall, stone wall, tea service,
-  // painting, «العراق» poster. 4:5, silent, 18.8 s loop. The clips are 832×464, so one 720×900 file serves all
-  // screens (a 1080 version would add bytes, not detail). Recipe: /media/moments-video/edit-recipe-v2.mjs.
+  // v3 (2026-11-09): the v2 film (owner's WhatsApp clips) with the cashier shot and the two tea shots replaced by
+  // the owner's two new clips — window seating opens the film, the set table under the rope chandelier sits mid-way.
+  // 4:5, silent, 15.4 s loop, one 720×900 file for all screens. Recipe: /media/moments-video/edit-recipe-v3.mjs.
   momentsVideo: {
-    poster: '/videos/moments-v2-poster.webp',
-    sources: [{ src: '/videos/moments-v2-720.mp4', width: 720 }],
+    poster: '/videos/moments-v3-poster.webp',
+    sources: [{ src: '/videos/moments-v3-720.mp4', width: 720 }],
     width: 1080,
     height: 1350,
   },

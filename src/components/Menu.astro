@@ -50,7 +50,7 @@ const groups = categories
               <Star size={14} />
               <span>{g.name[lang]}</span>
             </h2>
-            <p class="menu-group__count">{formatDishCount(g.items.length, lang)}</p>
+            <p class="menu-group__count">{formatDishCount(g.items.length, lang, g.id)}</p>
           </header>
           <ul class="menu-group__items" role="list">
             {g.items.map((item) => (
@@ -79,8 +79,23 @@ const groups = categories
                   </div>
                   {item.description && <p class="menu-item__desc">{item.description[lang]}</p>}
                 </div>
-                <div class="menu-item__actions">
+                <div class="menu-item__actions" data-addons-scope={item.addons ? '' : undefined}>
                     <span class="menu-item__qty" data-qty-for={item.id} data-template={t('menu.inCart')} hidden />
+                    {item.addons && (
+                      <fieldset class="menu-item__addons">
+                        <legend class="visually-hidden">{`${t('addon.choose')}: ${item.name[lang]}`}</legend>
+                        {item.addons.map((a) => (
+                          <label class="addon">
+                            <input type="checkbox" value={a.id} data-addon />
+                            <span class="addon__box" aria-hidden="true" />
+                            <span class="addon__name">{t(`addon.${a.id}`)}</span>
+                            <span class="addon__price">
+                              {a.price === null ? t('addon.priceTbd') : `+ ${formatPrice(a.price, lang)}`}
+                            </span>
+                          </label>
+                        ))}
+                      </fieldset>
+                    )}
                     {item.sizes ? (
                       <div class="menu-item__sizes" role="group" aria-label={`${t('menu.sizes')}: ${item.name[lang]}`}>
                         {item.sizes.map((size) => (
@@ -373,6 +388,78 @@ const groups = categories
 
   .menu-item__qty[hidden] {
     display: none;
+  }
+
+  /* Optional extras (sandwiches: «إضافة سيخ») — a small gold checkbox before the size button */
+  .menu-item__addons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .addon {
+    position: relative;
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.15rem var(--space-2);
+    min-height: 2.75rem;
+    padding: var(--space-1) var(--space-3);
+    border: 1px dashed var(--color-border-strong);
+    color: var(--color-text-soft);
+    font-size: var(--fs-sm);
+    cursor: pointer;
+    transition:
+      border-color var(--dur-fast),
+      background var(--dur-fast);
+  }
+
+  .addon input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .addon__box {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    border: 1px solid var(--gold);
+    transition: background var(--dur-fast);
+  }
+
+  .addon__price {
+    color: var(--color-text-muted);
+    font-size: 0.7rem;
+  }
+
+  .addon:hover {
+    border-color: var(--gold);
+  }
+
+  .addon:has(input:checked) {
+    border-style: solid;
+    border-color: var(--gold);
+    background: var(--gold-faint);
+    color: var(--gold-light);
+  }
+
+  .addon:has(input:checked) .addon__box {
+    background: var(--gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2322080d' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / 80% no-repeat;
+  }
+
+  .addon:has(input:focus-visible) {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+  }
+
+  /* Sandwiches: extra + single size share the row on phones */
+  [data-addons-scope] .menu-item__sizes {
+    width: auto;
   }
 
   @media (min-width: 640px) {

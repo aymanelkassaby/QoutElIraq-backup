@@ -70,6 +70,9 @@ const ui = {
     'size.fam': 'كيلو',
     'size.half': 'نصف',
     'size.whole': 'حبة',
+    'addon.skewer': 'إضافة سيخ',
+    'addon.priceTbd': 'السعر يُؤكَّد عبر واتساب',
+    'addon.choose': 'إضافات اختيارية',
 
     'menuPage.metaTitle': 'قائمة الطعام | قوت العراق',
     'menuPage.metaDescription': 'قائمة طعام قوت العراق كاملة — اختر أطباقك من كل الأقسام وأكمل طلبك عبر واتساب.',
@@ -85,6 +88,12 @@ const ui = {
     'cats.count.few': '{count} أطباق',
     'cats.count.many': '{count} طبقاً',
     'cats.count.other': '{count} طبق',
+    'cats.drinks.zero': 'لا توجد مشروبات',
+    'cats.drinks.one': 'مشروب واحد',
+    'cats.drinks.two': 'مشروبان',
+    'cats.drinks.few': '{count} مشروبات',
+    'cats.drinks.many': '{count} مشروباً',
+    'cats.drinks.other': '{count} مشروب',
 
     'reco.eyebrow': 'مختارات مطبخنا',
     'reco.title': 'ترشيحاتنا ليك',
@@ -163,6 +172,28 @@ const ui = {
     'checkout.phoneHint': 'مثال: 05XXXXXXXX',
     'checkout.address': 'عنوان التوصيل',
     'checkout.addressHint': 'الحي، الشارع، رقم المبنى، أقرب معلم',
+    'checkout.addrType': 'طريقة إدخال العنوان',
+    'checkout.addrType.text': 'العنوان التقليدي',
+    'checkout.addrType.national': 'العنوان الوطني الموحد',
+    'checkout.na.hint': 'تجد بيانات عنوانك الوطني في سُبل أونلاين أو توكلنا أو أبشر.',
+    'checkout.na.building': 'رقم المبنى',
+    'checkout.na.street': 'اسم الشارع',
+    'checkout.na.secondary': 'الرقم الفرعي (الإضافي)',
+    'checkout.na.district': 'الحي',
+    'checkout.na.city': 'المدينة',
+    'checkout.na.postal': 'الرمز البريدي',
+    'checkout.na.unit': 'رقم الشقة أو الوحدة',
+    'checkout.na.short': 'العنوان المختصر',
+    'checkout.na.fourDigits': '4 أرقام',
+    'checkout.na.fiveDigits': '5 أرقام',
+    'checkout.na.shortHint': '4 حروف و4 أرقام، مثل RRRD2929',
+    'checkout.err.na.building': 'رقم المبنى 4 أرقام.',
+    'checkout.err.na.street': 'يرجى إدخال اسم الشارع.',
+    'checkout.err.na.secondary': 'الرقم الفرعي 4 أرقام.',
+    'checkout.err.na.district': 'يرجى إدخال اسم الحي.',
+    'checkout.err.na.city': 'يرجى إدخال المدينة.',
+    'checkout.err.na.postal': 'الرمز البريدي 5 أرقام.',
+    'checkout.err.na.short': 'العنوان المختصر 4 حروف إنجليزية ثم 4 أرقام.',
     'checkout.notes': 'ملاحظات الطلب',
     'checkout.optional': '(اختياري)',
     'checkout.required': 'مطلوب',
@@ -244,6 +275,9 @@ const ui = {
     'size.fam': '1 kg',
     'size.half': 'Half',
     'size.whole': 'Whole',
+    'addon.skewer': 'Extra skewer',
+    'addon.priceTbd': 'price confirmed on WhatsApp',
+    'addon.choose': 'Optional extras',
 
     'menuPage.metaTitle': 'Menu | Qoot Al Iraq',
     'menuPage.metaDescription': 'The full Qoot Al Iraq menu — choose dishes from every category and complete your order on WhatsApp.',
@@ -255,6 +289,8 @@ const ui = {
     'cats.fullMenu': 'View the full menu',
     'cats.count.one': '{count} dish',
     'cats.count.other': '{count} dishes',
+    'cats.drinks.one': '{count} drink',
+    'cats.drinks.other': '{count} drinks',
 
     'reco.eyebrow': 'From our kitchen',
     'reco.title': 'Our Recommendations',
@@ -333,6 +369,28 @@ const ui = {
     'checkout.phoneHint': 'e.g. 05XXXXXXXX',
     'checkout.address': 'Delivery address',
     'checkout.addressHint': 'District, street, building number, nearest landmark',
+    'checkout.addrType': 'How would you like to enter your address?',
+    'checkout.addrType.text': 'Standard address',
+    'checkout.addrType.national': 'Saudi National Address',
+    'checkout.na.hint': 'Your National Address details are in SPL Online, Tawakkalna or Absher.',
+    'checkout.na.building': 'Building number',
+    'checkout.na.street': 'Street name',
+    'checkout.na.secondary': 'Secondary (additional) number',
+    'checkout.na.district': 'District',
+    'checkout.na.city': 'City',
+    'checkout.na.postal': 'Postal code',
+    'checkout.na.unit': 'Apartment / unit number',
+    'checkout.na.short': 'Short address',
+    'checkout.na.fourDigits': '4 digits',
+    'checkout.na.fiveDigits': '5 digits',
+    'checkout.na.shortHint': '4 letters + 4 digits, e.g. RRRD2929',
+    'checkout.err.na.building': 'The building number is 4 digits.',
+    'checkout.err.na.street': 'Please enter the street name.',
+    'checkout.err.na.secondary': 'The secondary number is 4 digits.',
+    'checkout.err.na.district': 'Please enter the district.',
+    'checkout.err.na.city': 'Please enter the city.',
+    'checkout.err.na.postal': 'The postal code is 5 digits.',
+    'checkout.err.na.short': 'The short address is 4 English letters followed by 4 digits.',
     'checkout.notes': 'Order notes',
     'checkout.optional': '(optional)',
     'checkout.required': 'required',
@@ -376,10 +434,11 @@ export function menuUrl(lang, categoryId) {
   return categoryId ? `${pagePath(lang, 'menu')}#${categoryId}` : pagePath(lang, 'menu');
 }
 
-/** "4 أطباق" / "4 dishes" — follows the locale's plural rules. */
-export function formatDishCount(count, lang = 'ar') {
-  const key = `cats.count.${new Intl.PluralRules(lang).select(count)}`;
-  return useTranslations(lang)(getDictionary(lang)[key] ? key : 'cats.count.other', { count });
+/** "4 أطباق" / "4 dishes" (or "19 مشروباً" / "19 drinks" for the drinks category) — follows the locale's plural rules. */
+export function formatDishCount(count, lang = 'ar', categoryId = '') {
+  const group = categoryId === 'drinks' ? 'cats.drinks' : 'cats.count';
+  const key = `${group}.${new Intl.PluralRules(lang).select(count)}`;
+  return useTranslations(lang)(getDictionary(lang)[key] ? key : `${group}.other`, { count });
 }
 
 export function formatPrice(value, lang = 'ar') {

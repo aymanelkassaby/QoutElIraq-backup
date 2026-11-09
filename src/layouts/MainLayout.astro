@@ -39,7 +39,11 @@ const jsonLd = {
   areaServed: 'SA',
   ...(siteConfig.contact.phone && { telephone: siteConfig.contact.phone }),
   ...(ogImage && { image: ogImage }),
-  ...(siteConfig.social.instagram.url && { sameAs: [siteConfig.social.instagram.url] }),
+  ...(() => {
+    const { instagram, tiktok, snapchat, x } = siteConfig.social;
+    const sameAs = [instagram.url, tiktok, snapchat, x].filter(Boolean);
+    return sameAs.length ? { sameAs } : {};
+  })(),
 };
 ---
 

@@ -11,6 +11,8 @@
  *  sizes        → [{ id, price }]; the size names come from i18n `size.<id>`:
  *                 s / m / l = صغير / وسط / كبير · p1 / p2 / fam = the grill portions by weight
  *                 (ربع كيلو / نصف كيلو / كيلو — set by the owner) · half / whole = نصف / حبة
+ *  addons       → optional extras [{ id, price }] (name from i18n `addon.<id>`); price null = confirmed on WhatsApp.
+ *                 A cart key with an extra becomes `<itemId>:<sizeId>+<addonId>`
  *  description  → only text printed on the menu (e.g. what comes with the dish); null when none
  *  image        → a photo from the printed menu (menu-photos.js), the restaurant shoot (dish-photos.js) or
  *                 data/images.js; then an AI-generated photo (ai-photos.js); without one, the official
@@ -28,6 +30,10 @@ import { logoFallback } from './logo-fallback.js';
 
 const sml = (s, m, l) => [{ id: 's', price: s }, { id: 'm', price: m }, { id: 'l', price: l }];
 const sl = (s, l) => [{ id: 's', price: s }, { id: 'l', price: l }];
+// Sandwiches come in the large size only (owner, 2026-11-09), with an optional extra skewer whose price is
+// confirmed on WhatsApp (`price: null` → shown as "price confirmed on WhatsApp", not added to the total).
+const largeOnly = (l) => [{ id: 'l', price: l }];
+const skewer = [{ id: 'skewer', price: null }];
 const portions = (one, two, group) => [{ id: 'p1', price: one }, { id: 'p2', price: two }, { id: 'fam', price: group }];
 
 export const categories = [
@@ -109,11 +115,12 @@ export const menuItems = [
     description: note('أرز + طحينة + سلطة خضراء + سلطة حارة', 'Rice + tahini + green salad + spicy salad'),
     image: photos.masgoufStone,
   }),
+  // added by the owner (2026-11-09); no photo of the half fish yet → logo fallback
+  item('iraqi', 'masgouf-half', 'نص سمك مسكوف', 'Half Masgouf Fish', { price: 55 }),
   item('iraqi', 'dolma', 'دولمة عراقية', 'Iraqi Dolma', { price: 45, image: mp['dolma'] }),
   item('iraqi', 'whole-chicken-timman', 'حبة دجاج مع تمن', 'Whole Chicken with Rice', { price: 46 }),
   item('iraqi', 'half-chicken-timman', 'نصف حبة دجاج مع تمن', 'Half Chicken with Rice', { price: 23 }),
   item('iraqi', 'hamees-qoot', 'حميس (قوت العراق)', 'Hamees (Qoot Al Iraq)', { price: 35 }),
-  item('iraqi', 'hamees-chicken', 'حميس دجاج بالفرن', 'Oven Chicken Hamees', { price: 32 }),
   item('iraqi', 'awsal-lamb-oven', 'أوصال لحم بالفرن', 'Oven Lamb Awsal', { price: 36 }),
   item('iraqi', 'awsal-chicken-oven', 'أوصال دجاج بالفرن', 'Oven Chicken Awsal', { price: 32 }),
   item('iraqi', 'tawaya', 'طواية عراقية', 'Iraqi Tawaya', { price: 35 }),
@@ -152,10 +159,10 @@ export const menuItems = [
   item('pastries', 'lahm-ajeen-pomegranate', 'لحم بعجين دبس الرمان', 'Lahm bi Ajeen with Pomegranate Molasses', { sizes: sl(12, 30) }),
 
   // ── الساندويتشات ──────────────────────────────────────── (page 2)
-  item('sandwiches', 'sandwich-awsal', 'ساندويتش أوصال لحم', 'Lamb Awsal Sandwich', { sizes: sl(9, 17), image: mp['sandwich-awsal'] }),
-  item('sandwiches', 'sandwich-kebab', 'ساندويتش كباب لحم', 'Lamb Kebab Sandwich', { sizes: sl(8, 15) }),
-  item('sandwiches', 'sandwich-shish', 'ساندويتش شيش طاووق', 'Shish Tawook Sandwich', { sizes: sl(7, 14), image: mp['sandwich-shish'] }),
-  item('sandwiches', 'sandwich-chicken-kebab', 'ساندويتش كباب دجاج', 'Chicken Kebab Sandwich', { sizes: sl(7, 14) }),
+  item('sandwiches', 'sandwich-awsal', 'ساندويتش أوصال لحم', 'Lamb Awsal Sandwich', { sizes: largeOnly(17), addons: skewer, image: mp['sandwich-awsal'] }),
+  item('sandwiches', 'sandwich-kebab', 'ساندويتش كباب لحم', 'Lamb Kebab Sandwich', { sizes: largeOnly(15), addons: skewer }),
+  item('sandwiches', 'sandwich-shish', 'ساندويتش شيش طاووق', 'Shish Tawook Sandwich', { sizes: largeOnly(14), addons: skewer, image: mp['sandwich-shish'] }),
+  item('sandwiches', 'sandwich-chicken-kebab', 'ساندويتش كباب دجاج', 'Chicken Kebab Sandwich', { sizes: largeOnly(14), addons: skewer }),
 
   // ── العصائر والمشروبات ─────────────────────────────────── (page 2)
   item('drinks', 'cocktail-qoot', 'كوكتيل قوت العراق', 'Qoot Al Iraq Cocktail', { sizes: sml(7, 18, 25) }),
@@ -176,6 +183,7 @@ export const menuItems = [
   item('drinks', 'soft-drink', 'مشروب غازي', 'Soft Drink', { sizes: [{ id: 's', price: 3.5 }, { id: 'm', price: 5 }] }),
   item('drinks', 'water-nova', 'مياه نوفا', 'Nova Water', { sizes: [{ id: 's', price: 1 }] }),
   item('drinks', 'kinza', 'كينزا', 'Kinza', { sizes: [{ id: 's', price: 2.5 }] }),
+  item('drinks', 'laban-ayran', 'لبن عيران', 'Ayran (Laban)', { sizes: sl(3, 10) }), // added by the owner (2026-11-09)
 ];
 
 export const menuById = Object.fromEntries(menuItems.map((i) => [i.id, i]));
@@ -185,11 +193,16 @@ export const menuById = Object.fromEntries(menuItems.map((i) => [i.id, i]));
  * Prices are always read from here, never from storage.
  */
 export const orderables = Object.fromEntries(
-  menuItems.flatMap((i) =>
-    i.sizes
-      ? i.sizes.map((s) => [`${i.id}:${s.id}`, { key: `${i.id}:${s.id}`, item: i, size: s.id, price: s.price }])
-      : [[i.id, { key: i.id, item: i, size: null, price: i.price }]],
-  ),
+  menuItems.flatMap((i) => {
+    const base = i.sizes
+      ? i.sizes.map((s) => ({ key: `${i.id}:${s.id}`, item: i, size: s.id, price: s.price, addons: [] }))
+      : [{ key: i.id, item: i, size: null, price: i.price, addons: [] }];
+    // one extra variant per add-on; a null add-on price is confirmed on WhatsApp and not added here
+    const withAddons = base.flatMap((b) =>
+      (i.addons ?? []).map((a) => ({ ...b, key: `${b.key}+${a.id}`, price: b.price + (a.price ?? 0), addons: [a] })),
+    );
+    return [...base, ...withAddons].map((o) => [o.key, o]);
+  }),
 );
 
 /** Lowest price of an item (for "from" labels). */

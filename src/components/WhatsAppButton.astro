@@ -36,6 +36,11 @@ const t = useTranslations(lang);
       opacity var(--dur);
   }
 
+  /* The button itself is WhatsApp green, so its glyph stays white (a green mark would vanish on it) */
+  .wa-float :global(.brand-wa) {
+    fill: var(--color-whatsapp-icon);
+  }
+
   .wa-float::before {
     content: '';
     position: absolute;
