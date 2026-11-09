@@ -110,15 +110,13 @@ export const menuItems = [
   }),
 
   // ── الأطباق العراقية ─────────────────────────────────── (pages 1 & 2)
+  // One product, two sizes (owner, 2026-11-10): whole fish 95 (printed menu), half fish 55 (owner, 2026-11-09).
+  // Both sizes come with the same sides; `sidesInOrder` repeats them in the WhatsApp order message.
   item('iraqi', 'masgouf', 'سمج مسكوف', 'Masgouf Fish', {
-    price: 95,
+    sizes: [{ id: 'fishWhole', price: 95 }, { id: 'fishHalf', price: 55 }],
     description: note('أرز + طحينة + سلطة خضراء + سلطة حارة', 'Rice + tahini + green salad + spicy salad'),
+    sidesInOrder: true,
     image: photos.masgoufStone,
-  }),
-  // added by the owner (2026-11-09); comes with the same sides as the whole fish (owner, 2026-11-09)
-  item('iraqi', 'masgouf-half', 'نصف سمج مسكوف', 'Half Masgouf Fish', {
-    price: 55,
-    description: note('أرز + طحينة + سلطة خضراء + سلطة حارة', 'Rice + tahini + green salad + spicy salad'),
   }),
   item('iraqi', 'dolma', 'دولمة عراقية', 'Iraqi Dolma', { price: 45, image: mp['dolma'] }),
   item('iraqi', 'whole-chicken-timman', 'حبة دجاج مع تمن', 'Whole Chicken with Rice', { price: 46 }),

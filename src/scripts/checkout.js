@@ -144,6 +144,7 @@ if (modal) {
       .map(
         ({ item, size, addons, price, qty, lineTotal }, i) =>
           `${i + 1}. ${lineName(item, size, 'ar', addons)}\n    الكمية: ${qty} × ${sar(price)} = ${sar(lineTotal)}` +
+          (item.sidesInOrder && item.description ? `\n    يشمل: ${item.description.ar}` : '') +
           (addons.some((a) => a.price === null) ? '\n    (سعر الإضافة يُؤكَّد عبر واتساب)' : ''),
       )
       .join('\n');
