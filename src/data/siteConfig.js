@@ -8,7 +8,7 @@
 
 export const siteConfig = {
   // PLACEHOLDER — set to the production domain (used for canonical + Open Graph URLs).
-  siteUrl: 'https://www.example.com',
+  siteUrl: 'https://qootaliraq.com',
 
   name: { ar: 'قوت العراق', en: 'Qoot Al Iraq' },
   tagline: {

@@ -117,7 +117,7 @@ Global chrome: `WhatsAppButton` (floating, bottom-left, burgundy), `Cart` (drawe
 
 ## Before launch (open items)
 
-- `siteConfig.whatsappNumber` (currently empty), `siteUrl` (currently `https://www.example.com`), `previewMode: false`.
+- `siteConfig.whatsappNumber` (currently empty), `previewMode: false`.
 - Real menu & prices, address + Maps link, hours, contact, social accounts.
 - Google Cloud project with billing + Places API (New), restricted API key; set `GOOGLE_MAPS_API_KEY` and `GOOGLE_PLACE_ID` as Cloudflare secrets.
 - Real photography in `public/images/` + a 1200×630 `ogImage`.
