@@ -27,7 +27,7 @@ export const siteConfig = {
 
   // Shows a slim banner stating that menu, prices and photos are sample content.
   // Set to false once real business data is in place.
-  previewMode: true,
+  previewMode: false,
 
   contact: {
     // Delivery numbers printed on the menu («أرقام التوصيل»). `display` as printed, `tel` in international form.
