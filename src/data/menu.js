@@ -119,8 +119,11 @@ export const menuItems = [
     image: photos.masgoufStone,
   }),
   item('iraqi', 'dolma', 'دولمة عراقية', 'Iraqi Dolma', { price: 45, image: mp['dolma'] }),
-  item('iraqi', 'whole-chicken-timman', 'حبة دجاج مع تمن', 'Whole Chicken with Rice', { price: 46 }),
-  item('iraqi', 'half-chicken-timman', 'نصف حبة دجاج مع تمن', 'Half Chicken with Rice', { price: 23 }),
+  // One product, two sizes like the masgouf (owner, 2026-11-10): whole chicken 46, half chicken 23 (printed menu).
+  item('iraqi', 'chicken-timman', 'دجاج مع تمن', 'Chicken with Rice', {
+    sizes: [{ id: 'chickenWhole', price: 46 }, { id: 'chickenHalf', price: 23 }],
+    image: dishPhotos['whole-chicken-timman'],
+  }),
   item('iraqi', 'hamees-qoot', 'حميس (قوت العراق)', 'Hamees (Qoot Al Iraq)', { price: 35 }),
   item('iraqi', 'awsal-lamb-oven', 'أوصال لحم بالفرن', 'Oven Lamb Awsal', { price: 36 }),
   item('iraqi', 'awsal-chicken-oven', 'أوصال دجاج بالفرن', 'Oven Chicken Awsal', { price: 32 }),
