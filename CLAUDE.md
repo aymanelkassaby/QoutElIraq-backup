@@ -73,7 +73,7 @@ Global chrome: `WhatsAppButton` (floating, bottom-left, burgundy), `Cart` (drawe
 
 | What | File |
 |---|---|
-| Real menu (from «منيو مطعم قوت العراق.pdf», kept in `media/menu-photos/`): 10 categories, 76 items, exact Arabic names, prices (SAR), sizes (`size.<id>` labels in ui.js), printed notes, images | `src/data/menu.js` |
+| Real menu (from the new 14-page «المنيو لجديد .pdf», 2026-11-11; the old «منيو مطعم قوت العراق.pdf» is in `media/menu-photos/`): 11 categories, 78 items, exact Arabic names, prices (SAR), sizes (`size.<id>` labels in ui.js), printed notes, images | `src/data/menu.js` |
 | Photos extracted from the printed menu, brand-treated (generated) | `src/data/menu-photos.js` |
 | WhatsApp number, site URL, contact, hours, social, the single `location`, `googleMapsUrl`, photos, delivery fee, `previewMode` | `src/data/siteConfig.js` |
 | Interface text (both languages) | `src/i18n/ui.js` |
