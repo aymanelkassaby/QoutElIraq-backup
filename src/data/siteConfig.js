@@ -48,7 +48,7 @@ export const siteConfig = {
 
   social: {
     // Official profiles, URLs exactly as supplied by the owner (2026-11-09). Empty = no icon shown.
-    instagram: { handle: '@qootaleiraq.sa', url: 'https://www.instagram.com/qootaleiraq.sa?cplk=MWUyY3Bsam8yd2g1bQ==' },
+    instagram: { handle: '@qoutaliraq', url: 'https://www.instagram.com/qoutaliraq?dlrf=MXhzdzlqbmh4NHp1Zw==' }, // new link from the owner (2026-11-12)
     tiktok: 'https://www.tiktok.com/@qootaliraq?_r=1&_t=ZS-9BFINzyDsJS',
     snapchat: 'https://snapchat.com/t/8obAADnT', // new link from the owner (2026-11-12)
     x: '',
