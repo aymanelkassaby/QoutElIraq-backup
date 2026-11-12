@@ -58,6 +58,7 @@ const ui = {
     'menu.added': 'تمت الإضافة',
     'menu.inCart': 'في السلة: {qty}',
     'menu.from': 'من {price}',
+    'currency.name': 'ريال سعودي',
     'menu.addSizeAria': 'أضف {name} — {size} إلى السلة',
     'menu.sizes': 'الأحجام',
 
@@ -267,6 +268,7 @@ const ui = {
     'menu.added': 'Added',
     'menu.inCart': 'In order: {qty}',
     'menu.from': 'From {price}',
+    'currency.name': 'Saudi riyal',
     'menu.addSizeAria': 'Add {name} — {size} to order',
     'menu.sizes': 'Sizes',
 
@@ -449,7 +451,20 @@ export function formatDishCount(count, lang = 'ar', categoryId = '') {
   return useTranslations(lang)(getDictionary(lang)[key] ? key : `${group}.other`, { count });
 }
 
+/** Plain-text price ("35 ر.س" / "SAR 35") — for the WhatsApp message and aria labels, where the symbol can't render. */
 export function formatPrice(value, lang = 'ar') {
   const n = Number(value).toLocaleString('en-US', { maximumFractionDigits: 2 });
   return lang === 'ar' ? `${n} ر.س` : `SAR ${n}`;
+}
+
+/**
+ * Displayed price with the Saudi Riyal symbol (HTML string; render with set:html / innerHTML).
+ * The symbol stands where «ر.س» / «SAR» was — left of the number in both languages
+ * (after it in Arabic's right-to-left order, before it in English). Styles: .money / .riyal in global.css.
+ */
+export function formatPriceHtml(value, lang = 'ar') {
+  const n = Number(value).toLocaleString('en-US', { maximumFractionDigits: 2 });
+  const symbol = `<span class="riyal" role="img" aria-label="${useTranslations(lang)('currency.name')}"></span>`;
+  const amount = `<span class="money__num">${n}</span>`;
+  return `<span class="money">${lang === 'ar' ? amount + symbol : symbol + amount}</span>`;
 }

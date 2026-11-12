@@ -1,6 +1,6 @@
 ---
 import Plus from '@lucide/astro/icons/plus';
-import { useTranslations, formatPrice } from '../../i18n/ui.js';
+import { useTranslations, formatPriceHtml } from '../../i18n/ui.js';
 
 interface Props {
   item: { id: string; name: { ar: string; en: string } };
@@ -12,7 +12,8 @@ interface Props {
 const { item, lang, size, class: className } = Astro.props;
 const t = useTranslations(lang);
 const key = size ? `${item.id}:${size.id}` : item.id;
-const label = size ? `${t(`size.${size.id}`)} · ${formatPrice(size.price, lang)}` : t('menu.add');
+// HTML (the price carries the Riyal symbol); cart.js restores this markup after the "Added" flash
+const label = size ? `${t(`size.${size.id}`)} · ${formatPriceHtml(size.price, lang)}` : t('menu.add');
 // Serving-size hint, shown on the quarter-kilo portion only
 const note = size?.id === 'p1' ? t('size.p1Note') : null;
 const aria = size
@@ -24,7 +25,6 @@ const aria = size
   type="button"
   class:list={['add-btn', { 'add-btn--size': size }, className]}
   data-add-to-cart={key}
-  data-label={label}
   data-label-added={t('menu.added')}
   aria-label={aria}
 >
@@ -32,11 +32,11 @@ const aria = size
   {
     note ? (
       <span class="add-btn__text">
-        <span data-add-label>{label}</span>
+        <span data-add-label set:html={label} />
         <span class="add-btn__note">{note}</span>
       </span>
     ) : (
-      <span data-add-label>{label}</span>
+      <span data-add-label set:html={label} />
     )
   }
 </button>

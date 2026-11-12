@@ -3,7 +3,7 @@
 import Media from './Media.astro';
 import AddToCartButton from './AddToCartButton.astro';
 import { categories } from '../../data/menu.js';
-import { formatPrice } from '../../i18n/ui.js';
+import { formatPriceHtml } from '../../i18n/ui.js';
 
 interface Props {
   item: any;
@@ -24,7 +24,7 @@ const category = categories.find((c) => c.id === item.category);
     <h3 class="dish-card__name">{item.name[lang]}</h3>
     <p class="dish-card__desc">{item.description[lang]}</p>
     <div class="dish-card__foot">
-      <span class="price">{formatPrice(item.price, lang)}</span>
+      <span class="price" set:html={formatPriceHtml(item.price, lang)} />
       <AddToCartButton item={item} lang={lang} />
     </div>
   </div>

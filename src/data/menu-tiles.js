@@ -16,7 +16,6 @@ export const menuTiles = Object.fromEntries(
     'mix-plate',
     'baba-ghanouj',
     'mezze',
-    'corn-salad',
     'green-salad',
     'russian-salad',
     'kubba-grilled',

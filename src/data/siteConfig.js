@@ -50,8 +50,7 @@ export const siteConfig = {
     // Official profiles, URLs exactly as supplied by the owner (2026-11-09). Empty = no icon shown.
     instagram: { handle: '@qootaleiraq.sa', url: 'https://www.instagram.com/qootaleiraq.sa?cplk=MWUyY3Bsam8yd2g1bQ==' },
     tiktok: 'https://www.tiktok.com/@qootaliraq?_r=1&_t=ZS-9BFINzyDsJS',
-    snapchat:
-      'https://www.snapchat.com/place/مطعم-قوت-العراق/834ca0a0-31f3-4e05-8f35-7a619af77933?share_id=aAOrzbOGwxM&locale=en-US',
+    snapchat: 'https://snapchat.com/t/8obAADnT', // new link from the owner (2026-11-12)
     x: '',
   },
 

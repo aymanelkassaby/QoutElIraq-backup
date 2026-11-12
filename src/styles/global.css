@@ -396,6 +396,26 @@ p {
   font-variant-numeric: lining-nums tabular-nums;
 }
 
+/* Amount + Saudi Riyal symbol (formatPriceHtml). The symbol takes the place of «ر.س» / «SAR»:
+   left of the number in both languages. It is a mask, so it always matches the price colour. */
+.money {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--riyal-gap);
+  unicode-bidi: isolate;
+  white-space: nowrap;
+}
+
+.riyal {
+  display: inline-block;
+  flex: none;
+  inline-size: var(--riyal-width);
+  block-size: var(--riyal-height);
+  background-color: currentColor;
+  -webkit-mask: url('/images/brand/riyal.svg') center / contain no-repeat;
+  mask: url('/images/brand/riyal.svg') center / contain no-repeat;
+}
+
 /* ── Forms ─────────────────────────────────────────── */
 .field {
   display: grid;

@@ -2,11 +2,12 @@
  * Cart UI — add-to-cart buttons, counters, drawer and shared line rendering.
  */
 import { cart } from './cartStore.js';
-import { getDictionary, formatPrice } from '../i18n/ui.js';
+import { getDictionary, formatPrice, formatPriceHtml } from '../i18n/ui.js';
 
 const lang = document.documentElement.dataset.lang === 'en' ? 'en' : 'ar';
 const dict = getDictionary(lang);
-const fmt = (n) => formatPrice(n, lang);
+const fmt = (n) => formatPrice(n, lang); // plain text (aria labels)
+const money = (n) => formatPriceHtml(n, lang); // displayed amount with the Riyal symbol
 const tpl = (str, vars) => str.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
 
 const drawer = document.querySelector('[data-cart-drawer]');
@@ -62,9 +63,9 @@ export function renderLines(list) {
       li.querySelector('[data-action="remove"]').setAttribute('aria-label', `${dict['cart.remove']}: ${name}`);
       list.append(li);
     }
-    li.querySelector('[data-unit]').textContent = fmt(price);
+    li.querySelector('[data-unit]').innerHTML = money(price);
     li.querySelector('[data-qty]').textContent = String(qty);
-    li.querySelector('[data-total]').textContent = fmt(lineTotal);
+    li.querySelector('[data-total]').innerHTML = money(lineTotal);
   });
 }
 
@@ -103,9 +104,12 @@ function renderSummary(change) {
     }
   });
 
-  document.querySelectorAll('[data-cart-subtotal]').forEach((el) => (el.textContent = fmt(cart.subtotal())));
-  document.querySelectorAll('[data-cart-delivery]').forEach((el) => (el.textContent = fee === null ? dict['cart.deliveryTbd'] : fmt(fee)));
-  document.querySelectorAll('[data-cart-total]').forEach((el) => (el.textContent = fmt(cart.total())));
+  document.querySelectorAll('[data-cart-subtotal]').forEach((el) => (el.innerHTML = money(cart.subtotal())));
+  document.querySelectorAll('[data-cart-delivery]').forEach((el) => {
+    if (fee === null) el.textContent = dict['cart.deliveryTbd'];
+    else el.innerHTML = money(fee);
+  });
+  document.querySelectorAll('[data-cart-total]').forEach((el) => (el.innerHTML = money(cart.total())));
 
   const itemsLabel = document.querySelector('[data-cart-items-label]');
   if (itemsLabel) itemsLabel.textContent = count ? tpl(itemsLabel.dataset.template, { count }) : '';
@@ -150,12 +154,13 @@ document.addEventListener('click', (e) => {
     const id = extra ? `${addBtn.dataset.addToCart}+${extra}` : addBtn.dataset.addToCart;
     cart.add(id);
     const label = addBtn.querySelector('[data-add-label]');
+    if (label && addBtn._labelHtml === undefined) addBtn._labelHtml = label.innerHTML; // size · price with the Riyal symbol
     addBtn.classList.add('is-added');
     if (label) label.textContent = addBtn.dataset.labelAdded;
     clearTimeout(addBtn._t);
     addBtn._t = setTimeout(() => {
       addBtn.classList.remove('is-added');
-      if (label) label.textContent = addBtn.dataset.label;
+      if (label) label.innerHTML = addBtn._labelHtml;
     }, 1400);
     announce(`${dict['menu.added']} — ${tpl(dict['menu.inCart'], { qty: cart.qty(id) })}`);
     return;

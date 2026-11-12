@@ -148,7 +148,6 @@ export const menuItems = [
   // ── السلطات ──────────────────────────────────────────── (page 5)
   item('salads', 'tabbouleh', 'تبولة', 'Tabbouleh', { sizes: sml(8, 16, 30) }),
   item('salads', 'fattoush', 'سلطة فتوش', 'Fattoush Salad', { sizes: sml(12, 20, 30) }),
-  item('salads', 'corn-salad', 'سلطة ذرة', 'Corn Salad', { sizes: sml(8, 16, 30) }),
   item('salads', 'green-salad', 'سلطة خضراء', 'Green Salad', { sizes: sml(5, 10, 20) }),
   item('salads', 'olive-salad', 'سلطة زيتون', 'Olive Salad', { sizes: sml(8, 16, 30) }),
   item('salads', 'russian-salad', 'سلطة روسية', 'Russian Salad', { sizes: sml(8, 16, 30) }),

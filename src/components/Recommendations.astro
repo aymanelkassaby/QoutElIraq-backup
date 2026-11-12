@@ -8,7 +8,7 @@ import AddToCartButton from './ui/AddToCartButton.astro';
 import DishCard from './ui/DishCard.astro';
 import Star from './ui/Star.astro';
 import { recommendations, categories } from '../data/menu.js';
-import { useTranslations, formatPrice, menuUrl } from '../i18n/ui.js';
+import { useTranslations, formatPriceHtml, menuUrl } from '../i18n/ui.js';
 
 interface Props {
   lang: 'ar' | 'en';
@@ -46,7 +46,7 @@ const featuredCategory = featured && categories.find((c) => c.id === featured.ca
             </p>
             <p class="reco__desc">{featured.description[lang]}</p>
             <div class="reco__foot">
-              <span class="price reco__price">{formatPrice(featured.price, lang)}</span>
+              <span class="price reco__price" set:html={formatPriceHtml(featured.price, lang)} />
               <AddToCartButton item={featured} lang={lang} />
             </div>
           </div>

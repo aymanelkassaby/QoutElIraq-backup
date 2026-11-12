@@ -68,6 +68,11 @@
   --fs-3xl: clamp(2.5rem, 1.6rem + 3.6vw, 4.5rem);
   --fs-hero: clamp(2.9rem, 1.6rem + 5.6vw, 6.5rem);
 
+  /* Saudi Riyal symbol beside prices — sized relative to the price text (traced mark is 127 × 140) */
+  --riyal-height: 0.82em;
+  --riyal-width: calc(var(--riyal-height) * 127 / 140);
+  --riyal-gap: 0.2em;
+
   --fw-light: 300;
   --fw-regular: 400;
   --fw-medium: 500;
