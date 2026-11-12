@@ -59,6 +59,12 @@ const ui = {
     'menu.inCart': 'في السلة: {qty}',
     'menu.from': 'من {price}',
     'currency.name': 'ريال سعودي',
+    'cal.label': 'السعرات الحرارية',
+    // \u2066…\u2069 (left-to-right isolate) keeps «750 kcal» in reading order inside Arabic text; \u00a0 keeps «100 غ» on one line
+    'cal.per100g': '\u2066{kcal} kcal\u2069 لكل 100\u00a0غ',
+    'cal.item': '\u2066{kcal} kcal\u2069',
+    'cal.size': '\u2066{kcal} kcal\u2069 ({size})',
+    'cal.tahini': '\u2066{kcal} kcal\u2069 لكل 100\u00a0غ مع الطحينة، \u2066{without} kcal\u2069 بدونها',
     'menu.addSizeAria': 'أضف {name} — {size} إلى السلة',
     'menu.sizes': 'الأحجام',
 
@@ -269,6 +275,11 @@ const ui = {
     'menu.inCart': 'In order: {qty}',
     'menu.from': 'From {price}',
     'currency.name': 'Saudi riyal',
+    'cal.label': 'Calories',
+    'cal.per100g': '{kcal} kcal per 100\u00a0g',
+    'cal.item': '{kcal} kcal',
+    'cal.size': '{kcal} kcal ({size})',
+    'cal.tahini': '{kcal} kcal per 100\u00a0g with tahini, {without} kcal without',
     'menu.addSizeAria': 'Add {name} — {size} to order',
     'menu.sizes': 'Sizes',
 

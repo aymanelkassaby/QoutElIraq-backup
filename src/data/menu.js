@@ -25,6 +25,7 @@
 import { photos } from './images.js';
 import { menuPhotos as mp } from './menu-photos.js';
 import { dishPhotos } from './dish-photos.js';
+import { calories } from './calories.js';
 import { aiPhotos, aiDrinksLineup } from './ai-photos.js';
 import { logoFallback } from './logo-fallback.js';
 
@@ -59,6 +60,7 @@ const item = (category, id, ar, en, rest) => ({
   name: { ar, en },
   description: null,
   image: textOnlyCategories.has(category) ? null : (dishPhotos[id] ?? aiPhotos[id] ?? logoFallback),
+  calories: calories[id] ?? null, // only items on the restaurant's calorie sheet (calories.js)
   ...rest,
 });
 const note = (ar, en) => ({ ar, en });

@@ -15,6 +15,13 @@ interface Props {
 }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
+/** Calorie line from data/calories.js — wording (and the per-100 g basis) in ui.js `cal.*`. */
+const calText = (c: { kcal: number; basis: string; size?: string; withoutTahini?: number }) => {
+  if (c.withoutTahini) return t('cal.tahini', { kcal: c.kcal, without: c.withoutTahini });
+  if (c.basis === 'per100g') return t('cal.per100g', { kcal: c.kcal });
+  if (c.basis === 'size') return t('cal.size', { kcal: c.kcal, size: t(`size.${c.size}`) });
+  return t('cal.item', { kcal: c.kcal });
+};
 
 const groups = categories
   .map((c) => ({ ...c, items: menuItems.filter((i) => i.category === c.id) }))
@@ -79,6 +86,11 @@ const groups = categories
                     />
                   </div>
                   {item.description && <p class="menu-item__desc">{item.description[lang]}</p>}
+                  {item.calories && (
+                    <p class="menu-item__cal">
+                      <span class="menu-item__cal-label">{t('cal.label')}:</span> {calText(item.calories)}
+                    </p>
+                  )}
                 </div>
                 <div class="menu-item__actions" data-addons-scope={item.addons ? '' : undefined}>
                     <span class="menu-item__qty" data-qty-for={item.id} data-template={t('menu.inCart')} hidden />
@@ -353,6 +365,18 @@ const groups = categories
     color: var(--color-text-muted);
     font-size: var(--fs-sm);
     line-height: 1.75;
+  }
+
+  /* Calories (from the restaurant's sheet): a quiet line under the name/description */
+  .menu-item__cal {
+    margin-top: var(--space-1);
+    color: var(--color-text-muted);
+    font-size: var(--fs-xs);
+    line-height: 1.6;
+  }
+
+  .menu-item__cal-label {
+    color: var(--gold);
   }
 
   /* Under the whole row on phones (room for the size buttons), beside the photo from 640px */
