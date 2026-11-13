@@ -31,8 +31,9 @@ import { logoFallback } from './logo-fallback.js';
 
 const sml = (s, m, l) => [{ id: 's', price: s }, { id: 'm', price: m }, { id: 'l', price: l }];
 const sl = (s, l) => [{ id: 's', price: s }, { id: 'l', price: l }];
-// Sandwiches: small / large as printed on the new menu (owner, 2026-11-11), with an optional extra skewer whose price is
+// Sandwiches: large only (owner, 2026-11-13 — the small size printed on the new menu is not offered), with an optional extra skewer whose price is
 // confirmed on WhatsApp (`price: null` → shown as "price confirmed on WhatsApp", not added to the total).
+const largeOnly = (l) => [{ id: 'l', price: l }];
 const skewer = [{ id: 'skewer', price: null }];
 const portions = (one, two, group) => [{ id: 'p1', price: one }, { id: 'p2', price: two }, { id: 'fam', price: group }];
 
@@ -87,7 +88,7 @@ export const menuItems = [
   }),
   // One product, two sizes like the masgouf (owner, 2026-11-10): whole chicken 46, half chicken 23.
   item('charcoal-chicken', 'chicken-timman', 'دجاج على الفحم مع تمن', 'Charcoal Chicken with Rice', {
-    sizes: [{ id: 'chickenWhole', price: 46 }, { id: 'chickenHalf', price: 23 }],
+    sizes: [{ id: 'chickenHalf', price: 23 }, { id: 'chickenWhole', price: 46 }], // half first (owner, 2026-11-13)
     image: dishPhotos['whole-chicken-timman'],
   }),
 
@@ -171,10 +172,10 @@ export const menuItems = [
   item('pastries', 'lahm-ajeen-pomegranate', 'لحم بعجين دبس الرمان', 'Lahm bi Ajeen with Pomegranate Molasses', { sizes: sl(12, 30) }),
 
   // ── الساندويتشات ──────────────────────────────────────── (page 12)
-  item('sandwiches', 'sandwich-awsal', 'ساندويتش أوصال لحم', 'Lamb Awsal Sandwich', { sizes: sl(9, 17), addons: skewer, image: mp['sandwich-awsal'] }),
-  item('sandwiches', 'sandwich-kebab', 'ساندويتش كباب لحم', 'Lamb Kebab Sandwich', { sizes: sl(8, 15), addons: skewer }),
-  item('sandwiches', 'sandwich-shish', 'ساندويتش شيش طاووق', 'Shish Tawook Sandwich', { sizes: sl(7, 14), addons: skewer, image: mp['sandwich-shish'] }),
-  item('sandwiches', 'sandwich-chicken-kebab', 'ساندويتش كباب دجاج', 'Chicken Kebab Sandwich', { sizes: sl(7, 14), addons: skewer }),
+  item('sandwiches', 'sandwich-awsal', 'ساندويتش أوصال لحم', 'Lamb Awsal Sandwich', { sizes: largeOnly(17), addons: skewer, image: mp['sandwich-awsal'] }),
+  item('sandwiches', 'sandwich-kebab', 'ساندويتش كباب لحم', 'Lamb Kebab Sandwich', { sizes: largeOnly(15), addons: skewer }),
+  item('sandwiches', 'sandwich-shish', 'ساندويتش شيش طاووق', 'Shish Tawook Sandwich', { sizes: largeOnly(14), addons: skewer, image: mp['sandwich-shish'] }),
+  item('sandwiches', 'sandwich-chicken-kebab', 'ساندويتش كباب دجاج', 'Chicken Kebab Sandwich', { sizes: largeOnly(14), addons: skewer }),
 
   // ── العصائر والمشروبات ─────────────────────────────────── (pages 13 & 14)
   item('drinks', 'cocktail-qoot', 'كوكتيل قوت العراق', 'Qoot Al Iraq Cocktail', { sizes: sml(7, 18, 25) }),
