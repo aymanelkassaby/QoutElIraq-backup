@@ -1,0 +1,88 @@
+---
+/**
+ * Analytics loader — Google Tag Manager (which carries GA4) + Microsoft Clarity.
+ * Setup and event list: ANALYTICS-SETUP-GUIDE.md.
+ *
+ * - IDs come from data/analytics-config.js (PUBLIC_GTM_ID / PUBLIC_CLARITY_ID). Empty or malformed = not loaded.
+ *   With neither set, this renders nothing and the site behaves exactly as before (no banner, no dataLayer).
+ * - Nothing loads until the visitor accepts the consent banner (ConsentBanner.astro). Google Consent Mode
+ *   defaults are "denied" and are updated to analytics-granted only (no ad storage) on accept.
+ * - A browser "Global Privacy Control" signal is treated as a decline unless the visitor later accepts explicitly.
+ * - Site events are pushed to window.dataLayer by src/scripts/analytics.js; GTM forwards them to GA4.
+ */
+import { analyticsConfig, analyticsEnabled } from '../data/analytics-config.js';
+
+const { gtmId, clarityId } = analyticsConfig;
+---
+
+{
+  analyticsEnabled && (
+    <script is:inline define:vars={{ gtmId, clarityId }}>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        window.dataLayer.push(arguments);
+      }
+      gtag('consent', 'default', {
+        analytics_storage: 'denied',
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+      });
+
+      var KEY = 'qoot-consent-v1';
+      var loaded = false;
+      var choice = null;
+      try {
+        choice = localStorage.getItem(KEY);
+      } catch (e) {}
+      if (!choice && navigator.globalPrivacyControl === true) choice = 'denied';
+
+      function load() {
+        if (loaded) return;
+        loaded = true;
+        gtag('consent', 'update', { analytics_storage: 'granted' });
+        if (gtmId) {
+          window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+          var s = document.createElement('script');
+          s.async = true;
+          s.src = 'https://www.googletagmanager.com/gtm.js?id=' + encodeURIComponent(gtmId);
+          document.head.appendChild(s);
+        }
+        if (clarityId) {
+          window.clarity =
+            window.clarity ||
+            function () {
+              (window.clarity.q = window.clarity.q || []).push(arguments);
+            };
+          var c = document.createElement('script');
+          c.async = true;
+          c.src = 'https://www.clarity.ms/tag/' + encodeURIComponent(clarityId);
+          document.head.appendChild(c);
+          window.clarity('consentv2', { ad_Storage: 'denied', analytics_Storage: 'granted' });
+        }
+      }
+
+      function revoke() {
+        gtag('consent', 'update', { analytics_storage: 'denied' });
+        if (window.clarity) window.clarity('consentv2', { ad_Storage: 'denied', analytics_Storage: 'denied' });
+      }
+
+      /** Read by ConsentBanner.astro and src/scripts/analytics.js. */
+      window.qootConsent = {
+        get: function () {
+          return choice;
+        },
+        set: function (value) {
+          choice = value === 'granted' ? 'granted' : 'denied';
+          try {
+            localStorage.setItem(KEY, choice);
+          } catch (e) {}
+          if (choice === 'granted') load();
+          else revoke();
+        },
+      };
+
+      if (choice === 'granted') load();
+    </script>
+  )
+}

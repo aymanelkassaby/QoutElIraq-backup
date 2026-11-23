@@ -7,6 +7,7 @@ import Star from './ui/Star.astro';
 import { siteConfig, whatsappUrl } from '../data/siteConfig.js';
 import { photos, photoSrcset } from '../data/images.js';
 import { useTranslations, pagePath, menuUrl } from '../i18n/ui.js';
+import { analyticsEnabled } from '../data/analytics-config.js';
 
 interface Props {
   lang: 'ar' | 'en';
@@ -125,7 +126,16 @@ const year = new Date().getFullYear();
     </div>
 
     <div class="footer__bottom">
-      <p>© {year} {siteConfig.name[lang]}. {t('footer.rights')}</p>
+      <p>
+        © {year} {siteConfig.name[lang]}. {t('footer.rights')}
+        {
+          analyticsEnabled && (
+            <button type="button" class="footer__privacy" data-consent-open>
+              {t('consent.manage')}
+            </button>
+          )
+        }
+      </p>
       <p class="footer__ornament" aria-hidden="true"><Star size={12} /></p>
       <p>{siteConfig.tagline[lang]}</p>
     </div>
@@ -317,6 +327,23 @@ const year = new Date().getFullYear();
 
   .footer__ornament {
     color: var(--gold);
+  }
+
+  /* Reopens the analytics consent bar (only when analytics is configured) */
+  .footer__privacy {
+    margin-inline-start: var(--space-2);
+    padding: 0;
+    background: none;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+
+  .footer__privacy:hover {
+    color: var(--gold-light);
   }
 
   @media (max-width: 639px) {

@@ -68,7 +68,8 @@ const Backward = lang === 'ar' ? ArrowRight : ArrowLeft;
     </section>
 
     <!-- Step 2 — Customer information -->
-    <form class="modal__step" data-step="2" data-checkout-form novalidate hidden aria-label={t('checkout.step2')}>
+    <!-- data-clarity-mask: Microsoft Clarity never records anything typed or shown in the customer-details form -->
+    <form class="modal__step" data-step="2" data-checkout-form data-clarity-mask="True" novalidate hidden aria-label={t('checkout.step2')}>
       <div class="modal__body modal__form">
         <div class="field">
           <label for="co-name">{t('checkout.name')} <span class="req" aria-hidden="true">*</span></label>

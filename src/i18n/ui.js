@@ -150,6 +150,11 @@ const ui = {
     'footer.location': 'العنوان',
     'footer.hours': 'ساعات العمل',
     'footer.rights': 'جميع الحقوق محفوظة.',
+    'consent.label': 'الخصوصية',
+    'consent.text': 'نستخدم أدوات تحليل لفهم استخدام الموقع وتحسينه. لا نجمع اسمك أو رقمك أو عنوانك.',
+    'consent.accept': 'موافق',
+    'consent.decline': 'لا، شكراً',
+    'consent.manage': 'تفضيلات الخصوصية',
     'footer.phonePending': '[رقم الهاتف]',
     'footer.delivery': 'أرقام التوصيل',
 
@@ -357,6 +362,11 @@ const ui = {
     'footer.location': 'Address',
     'footer.hours': 'Opening hours',
     'footer.rights': 'All rights reserved.',
+    'consent.label': 'Privacy',
+    'consent.text': 'We use analytics tools to understand how the site is used and improve it. We never collect your name, number or address.',
+    'consent.accept': 'Accept',
+    'consent.decline': 'No, thanks',
+    'consent.manage': 'Privacy preferences',
     'footer.phonePending': '[Phone number]',
     'footer.delivery': 'Delivery numbers',
 

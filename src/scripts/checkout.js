@@ -33,6 +33,12 @@ if (modal) {
     });
     const target = step === 2 ? form.elements.name : modal.querySelector(`[data-step="${step}"] button, [data-step="${step}"] a`);
     target?.focus({ preventScroll: true });
+    signal('checkout:step', { step });
+  }
+
+  /** Funnel signals for analytics.js — step numbers, field names and the address method only, never form values. */
+  function signal(name, detail) {
+    window.dispatchEvent(new CustomEvent(name, { detail }));
   }
 
   function renderReview() {
@@ -174,6 +180,7 @@ if (modal) {
     const fields = ['name', 'phone', ...addressFields()].map((n) => form.elements[n]);
     const invalid = fields.filter((f) => !validateField(f));
     if (invalid.length) {
+      signal('checkout:invalid', { fields: invalid.map((f) => f.name) });
       invalid[0].focus();
       return;
     }
@@ -205,8 +212,10 @@ if (modal) {
     if (!siteConfig.whatsappNumber) console.warn('[checkout] siteConfig.whatsappNumber is not set — WhatsApp will ask the customer to choose a chat.');
 
     reopen.href = url;
+    signal('checkout:whatsapp', { addressType: addrType() });
     // Must run synchronously inside the submit gesture to avoid popup blockers.
     const win = window.open(url, '_blank');
+    signal('checkout:redirect', { method: win ? 'new_tab' : 'same_tab' });
     if (win) win.opener = null;
     else window.location.href = url;
     goTo(3);

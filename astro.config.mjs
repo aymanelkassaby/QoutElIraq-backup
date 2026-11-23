@@ -16,11 +16,16 @@ export default defineConfig({
     defaultLocale: 'ar',
     routing: { prefixDefaultLocale: false },
   },
-  // Server-only secrets: read at runtime, never bundled into client code.
   env: {
     schema: {
+      // Server-only secrets: read at runtime, never bundled into client code.
       GOOGLE_MAPS_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
       GOOGLE_PLACE_ID: envField.string({ context: 'server', access: 'secret', optional: true }),
+      // Analytics (see ANALYTICS-SETUP-GUIDE.md). Public IDs, baked in at build time — set them in
+      // Cloudflare Pages → Settings → Variables. Empty = that tool is not loaded at all.
+      // GA4 is configured inside the GTM container, so there is no separate GA4 ID here (no double page views).
+      PUBLIC_GTM_ID: envField.string({ context: 'client', access: 'public', optional: true }),
+      PUBLIC_CLARITY_ID: envField.string({ context: 'client', access: 'public', optional: true }),
     },
   },
 });

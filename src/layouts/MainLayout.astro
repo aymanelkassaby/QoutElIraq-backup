@@ -5,6 +5,8 @@ import Footer from '../components/Footer.astro';
 import Cart from '../components/Cart.astro';
 import CheckoutModal from '../components/CheckoutModal.astro';
 import WhatsAppButton from '../components/WhatsAppButton.astro';
+import Analytics from '../components/Analytics.astro';
+import ConsentBanner from '../components/ConsentBanner.astro';
 import { siteConfig } from '../data/siteConfig.js';
 import { locales, useTranslations, pagePath } from '../i18n/ui.js';
 
@@ -85,6 +87,8 @@ const jsonLd = {
     <script is:inline>
       document.documentElement.classList.add('js');
     </script>
+    <!-- GTM (GA4) + Clarity, only after consent and only when IDs are configured — ANALYTICS-SETUP-GUIDE.md -->
+    <Analytics />
   </head>
   <body>
     <a class="skip-link" href="#main">{t('skip')}</a>
@@ -99,9 +103,11 @@ const jsonLd = {
     <WhatsAppButton lang={lang} />
     <Cart lang={lang} />
     <CheckoutModal lang={lang} />
+    <ConsentBanner lang={lang} />
 
     <script>
       import '../scripts/ui.js';
+      import '../scripts/analytics.js';
     </script>
   </body>
 </html>

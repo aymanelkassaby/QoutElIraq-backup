@@ -1,0 +1,95 @@
+---
+/**
+ * Consent bar for analytics (Saudi PDPL: tracking only after the visitor agrees).
+ * Rendered only when an analytics ID is configured. Shown until the visitor chooses; the footer's
+ * «تفضيلات الخصوصية» button ([data-consent-open]) brings it back. The choice is applied by window.qootConsent
+ * (Analytics.astro), which loads GTM/Clarity on accept and keeps them off on decline.
+ */
+import { analyticsEnabled } from '../data/analytics-config.js';
+import { useTranslations } from '../i18n/ui.js';
+
+interface Props {
+  lang: 'ar' | 'en';
+}
+const t = useTranslations(Astro.props.lang);
+---
+
+{
+  analyticsEnabled && (
+    <div class="consent" role="region" aria-label={t('consent.label')} data-consent hidden>
+      <p class="consent__text">{t('consent.text')}</p>
+      <div class="consent__actions">
+        <button type="button" class="btn btn--gold btn--sm" data-consent-accept>
+          {t('consent.accept')}
+        </button>
+        <button type="button" class="btn btn--sm consent__decline" data-consent-decline>
+          {t('consent.decline')}
+        </button>
+      </div>
+    </div>
+  )
+}
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-consent]');
+  const consent = (window as unknown as { qootConsent?: { get(): string | null; set(v: string): void } }).qootConsent;
+
+  if (bar && consent) {
+    const show = () => (bar.hidden = false);
+    const choose = (value: 'granted' | 'denied') => {
+      consent.set(value);
+      bar.hidden = true;
+    };
+    if (!consent.get()) show();
+    bar.querySelector('[data-consent-accept]')?.addEventListener('click', () => choose('granted'));
+    bar.querySelector('[data-consent-decline]')?.addEventListener('click', () => choose('denied'));
+    document.addEventListener('click', (e) => {
+      if ((e.target as Element).closest('[data-consent-open]')) show();
+    });
+  }
+</script>
+
+<style>
+  /* Slim bar above the floating WhatsApp / cart buttons (≈3.5rem tall at 1–1.5rem from the bottom),
+     so they stay visible and clickable; the site's burgundy / ivory / gold */
+  .consent {
+    position: fixed;
+    inset-inline: var(--space-3);
+    bottom: calc(5.5rem + env(safe-area-inset-bottom));
+    z-index: var(--z-drawer);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    max-width: 52rem;
+    margin-inline: auto;
+    padding: var(--space-3) var(--space-4);
+    background: var(--burgundy-950);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-md);
+    color: var(--color-text);
+    font-size: var(--fs-sm);
+  }
+
+  .consent[hidden] {
+    display: none;
+  }
+
+  .consent__text {
+    flex: 1 1 18rem;
+    line-height: 1.7;
+  }
+
+  .consent__actions {
+    display: flex;
+    gap: var(--space-2);
+  }
+
+  .consent__decline {
+    background: transparent;
+    border-color: var(--color-border);
+    color: var(--color-text-muted);
+  }
+</style>
