@@ -26,6 +26,7 @@ import { photos } from './images.js';
 import { menuPhotos as mp } from './menu-photos.js';
 import { dishPhotos } from './dish-photos.js';
 import { calories } from './calories.js';
+import { allergens } from './allergens.js';
 import { aiPhotos, aiDrinksLineup } from './ai-photos.js';
 import { logoFallback } from './logo-fallback.js';
 
@@ -62,6 +63,7 @@ const item = (category, id, ar, en, rest) => ({
   description: null,
   image: textOnlyCategories.has(category) ? null : (dishPhotos[id] ?? aiPhotos[id] ?? logoFallback),
   calories: calories[id] ?? null, // only items on the restaurant's calorie sheet (calories.js)
+  allergens: allergens[id] ?? null, // null = not on the allergen sheet; [] = sheet says none shown (allergens.js)
   ...rest,
 });
 const note = (ar, en) => ({ ar, en });
@@ -75,7 +77,8 @@ export const menuItems = [
   item('grills', 'eggplant-kebab', 'كباب الباذنجان', 'Eggplant Kebab', { sizes: portions(36, 72, 144), image: mp['eggplant-kebab'] }),
   item('grills', 'lamb-chops', 'ريش لحم', 'Lamb Chops', { sizes: portions(37, 74, 148), image: mp['lamb-chops'] }),
   item('grills', 'awsal-lamb', 'أوصال لحم', 'Lamb Awsal (Cubes)', { sizes: portions(37, 74, 148), image: mp['awsal-lamb'] }),
-  item('grills', 'maalaq', 'معلاق', 'Maalaq', { sizes: portions(32, 64, 128), image: mp['maalaq'] }),
+  // Half-kilo / kilo only, new prices (owner price sheet, Nov 2026); the per-portion sizes were dropped.
+  item('grills', 'maalaq', 'معلاق', 'Maalaq', { sizes: [{ id: 'p2', price: 80 }, { id: 'fam', price: 160 }], image: mp['maalaq'] }),
   item('grills', 'chicken-kebab', 'كباب دجاج', 'Chicken Kebab', { sizes: portions(32, 64, 128), image: mp['chicken-kebab'] }),
   item('grills', 'shish-tawook', 'شيش طاووق', 'Shish Tawook', { sizes: portions(33, 66, 132), image: mp['shish-tawook'] }),
   item('grills', 'arayes', 'عرائس لحم', 'Meat Arayes', { price: 30 }),
@@ -145,7 +148,7 @@ export const menuItems = [
   item('cold-mezze', 'mutabbal-beetroot', 'متبل شمندر', 'Beetroot Mutabbal', { sizes: sml(10, 20, 30) }),
   item('cold-mezze', 'mix-plate', 'صحن ميكس', 'Mix Plate', { sizes: sml(8, 16, 30) }),
   item('cold-mezze', 'baba-ghanouj', 'بابا غنوج', 'Baba Ghanouj', { sizes: sml(8, 16, 30) }),
-  item('cold-mezze', 'vine-leaves', 'ورق عنب', 'Vine Leaves', { sizes: sml(10, 20, 30) }),
+  item('cold-mezze', 'vine-leaves', 'ورق عنب', 'Vine Leaves', { sizes: sml(13, 25, 36) }),
   item('cold-mezze', 'mezze', 'مقبلات', 'Mezze', { sizes: sml(10, 18, 30) }),
 
   // ── السلطات ──────────────────────────────────────────── (page 5)
@@ -159,8 +162,8 @@ export const menuItems = [
   // Kubba sold by the piece («حبة»); the page shows a kubba photo. Names exactly as printed.
   item('hot-mezze', 'kubba-chicken-fried', 'حبة دجاج مقلية', 'Fried Chicken Kubba (per piece)', { price: 4, image: mp['kubba-fried'] }),
   item('hot-mezze', 'kubba-lamb-fried', 'حبة لحم مقلية', 'Fried Lamb Kubba (per piece)', { price: 5, image: mp['kubba-fried'] }),
-  item('hot-mezze', 'kubba-chicken-grilled', 'حبة دجاج مشوية على الفحم', 'Charcoal-Grilled Chicken Kubba (per piece)', { price: 10, image: dishPhotos['kubba-grilled'] }),
-  item('hot-mezze', 'kubba-lamb-grilled', 'حبة لحم مشوية على الفحم', 'Charcoal-Grilled Lamb Kubba (per piece)', { price: 11, image: dishPhotos['kubba-grilled'] }),
+  item('hot-mezze', 'kubba-chicken-grilled', 'حبة دجاج مشوية على الفحم', 'Charcoal-Grilled Chicken Kubba (per piece)', { price: 12, image: dishPhotos['kubba-grilled'] }),
+  item('hot-mezze', 'kubba-lamb-grilled', 'حبة لحم مشوية على الفحم', 'Charcoal-Grilled Lamb Kubba (per piece)', { price: 14, image: dishPhotos['kubba-grilled'] }),
   item('hot-mezze', 'fries', 'بطاطس', 'Fries', { sizes: sl(7, 12) }),
   item('hot-mezze', 'mutabbal-meat', 'متبل باللحم', 'Mutabbal with Meat', { price: 28 }),
   item('hot-mezze', 'hummus-meat', 'حمص باللحم', 'Hummus with Meat', { price: 28 }),
@@ -176,12 +179,13 @@ export const menuItems = [
   item('sandwiches', 'sandwich-kebab', 'ساندويتش كباب لحم', 'Lamb Kebab Sandwich', { sizes: largeOnly(15), addons: skewer }),
   item('sandwiches', 'sandwich-shish', 'ساندويتش شيش طاووق', 'Shish Tawook Sandwich', { sizes: largeOnly(14), addons: skewer, image: mp['sandwich-shish'] }),
   item('sandwiches', 'sandwich-chicken-kebab', 'ساندويتش كباب دجاج', 'Chicken Kebab Sandwich', { sizes: largeOnly(14), addons: skewer }),
+  item('sandwiches', 'sandwich-maalaq', 'ساندويتش معلاق', 'Maalaq Sandwich', { sizes: largeOnly(20), addons: skewer }),
 
   // ── العصائر والمشروبات ─────────────────────────────────── (pages 13 & 14)
-  item('drinks', 'cocktail-qoot', 'كوكتيل قوت العراق', 'Qoot Al Iraq Cocktail', { sizes: sml(7, 18, 25) }),
-  item('drinks', 'orange-press', 'برتقال كبس', 'Pressed Orange', { sizes: sml(9, 25, 33) }),
-  item('drinks', 'orange-blend', 'برتقال خلاط', 'Blended Orange', { sizes: sml(7, 18, 25) }),
-  item('drinks', 'orange-carrot', 'برتقال جزر', 'Orange & Carrot', { sizes: sml(7, 18, 25) }),
+  item('drinks', 'cocktail-qoot', 'كوكتيل قوت العراق', 'Qoot Al Iraq Cocktail', { sizes: sml(8, 20, 30) }),
+  item('drinks', 'orange-press', 'برتقال كبس', 'Pressed Orange', { sizes: sml(10, 28, 33) }),
+  item('drinks', 'orange-blend', 'برتقال خلاط', 'Blended Orange', { sizes: sml(8, 22, 32) }),
+  item('drinks', 'orange-carrot', 'برتقال جزر', 'Orange & Carrot', { sizes: sml(12, 35, 45) }),
   item('drinks', 'banana-milk', 'موز بالحليب', 'Banana with Milk', { sizes: sml(7, 18, 25) }),
   item('drinks', 'lemon-mint', 'ليمون نعناع', 'Lemon & Mint', { sizes: sml(7, 18, 25) }),
   item('drinks', 'lemon', 'ليمون', 'Lemon', { sizes: sml(7, 18, 25) }),
@@ -191,7 +195,7 @@ export const menuItems = [
   item('drinks', 'strawberry', 'فراولة', 'Strawberry', { sizes: sml(7, 18, 25) }),
   item('drinks', 'avocado', 'افوكادو', 'Avocado', { sizes: sml(9, 25, 33) }),
   item('drinks', 'guava', 'جوافة', 'Guava', { sizes: sml(7, 18, 25) }),
-  item('drinks', 'pineapple', 'اناناس', 'Pineapple', { sizes: sml(7, 18, 25) }),
+  item('drinks', 'pineapple', 'اناناس', 'Pineapple', { sizes: sml(13, 37, 52) }),
   item('drinks', 'kids-juice', 'عصير قوت للاطفال', 'Qoot Kids’ Juice', { sizes: sml(9, 25, 33) }),
   item('drinks', 'soft-drink', 'مشروب غازي', 'Soft Drink', { sizes: [{ id: 's', price: 3.5 }, { id: 'm', price: 5 }] }),
   item('drinks', 'water-nova', 'مياه نوفا', 'Nova Water', { sizes: [{ id: 's', price: 1 }] }),
