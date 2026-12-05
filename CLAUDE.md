@@ -6,8 +6,11 @@ Use this file as the starting context for any future work on this project.
 
 A premium marketing + ordering website for **Qoot Al Iraq**, a fine-dining **Iraqi restaurant in Saudi Arabia**.
 Customers browse the menu, build a cart, and send their order to the restaurant through **WhatsApp**.
-No database and no online payment. The site is fully static (no server code). The Google reviews proxy is parked in
+No online payment. The site itself is fully static (no server code). The Google reviews proxy is parked in
 `src/server/google-reviews.js` (not built) until live reviews are enabled.
+**Order receiver (decided 2026-12-05):** a separate ASP.NET Core + PostgreSQL API, repo `C:\Users\ayman\QootBackend`
+(GitHub `aymanelkassaby/QoutElIraq-Backend-`), only *records* each checkout for a monthly report — no staff screen, no
+order statuses. WhatsApp stays the way the order reaches the restaurant. See "Cart & ordering flow".
 
 - Owner / developer: Ayman (GitHub `ayman-elkassabyy`). Communicates mostly in Egyptian Arabic.
 - Status: **in development, not launched.** Business data (prices, address, photos, phone numbers)
@@ -24,7 +27,8 @@ No database and no online payment. The site is fully static (no server code). Th
 - Fonts (Google Fonts): **Amiri** (Arabic display), **Cormorant Garamond** (Latin display), **IBM Plex Sans Arabic** (body).
 - Hosting: **Cloudflare Pages** (free plan), Git integration from GitHub `aymanelkassaby/QoutElIraq`. Build `npm run build`,
   output `dist`, Node from `.node-version`; `public/_headers` = immutable cache for `/_astro/*`.
-- **Not allowed:** React, Vue, Angular, Tailwind, Bootstrap, a database, or a backend beyond small serverless endpoints.
+- **Not allowed:** React, Vue, Angular, Tailwind, Bootstrap, or a database / backend inside this site.
+  The only backend is the separate order receiver (QootBackend, approved by the owner 2026-12-05).
   Google Maps Platform (Places API) is the only paid service, used for reviews.
 
 ## Commands
@@ -90,6 +94,12 @@ Global chrome: `WhatsAppButton` (floating, bottom-left, burgundy), `Cart` (drawe
   with validation. Phone accepts Arabic-Indic digits and normalises to `+9665XXXXXXXX`.
   On confirm it builds a formatted **Arabic** order message and opens `wa.me/<number>?text=…`, then shows a step-3 screen
   telling the customer to press **Send** in WhatsApp (with a "reopen WhatsApp" link).
+  When `PUBLIC_ORDERS_API_URL` is set (`src/data/orders-config.js`), the same submit also posts a copy to the receiver
+  (`POST /api/v1/orders`, JSON as `text/plain`, `keepalive`, fire-and-forget: never awaited, never blocks WhatsApp) with a new
+  `clientRequestId`, cart keys + quantities only (no prices), and the visit's marketing source (sessionStorage `qoot-source`:
+  `utm_source` or referrer name). The message then starts with `رقم الطلب: XXXX-XXXX` (first 8 chars of that id).
+  Empty variable = checkout behaves exactly as before. After any menu/price change, re-export the receiver's price list:
+  `node tools/export-menu.mjs ../QoutElIraq` in QootBackend, then redeploy it (else new items are rejected and not recorded).
 - `src/scripts/ui.js`: header scroll state, mobile nav, scroll reveal, active-section highlighting.
 
 ## Google reviews
@@ -122,4 +132,6 @@ Global chrome: `WhatsAppButton` (floating, bottom-left, burgundy), `Cart` (drawe
 - Google Cloud project with billing + Places API (New), restricted API key; set `GOOGLE_MAPS_API_KEY` and `GOOGLE_PLACE_ID` as Cloudflare secrets.
 - Real photography in `public/images/` + a 1200×630 `ogImage`.
 - Push to GitHub, connect Cloudflare Pages, register the domain in the restaurant owner's name.
+- Deploy the order receiver (QootBackend `docs/DEPLOY.md`), then set `PUBLIC_ORDERS_API_URL` in Cloudflare Pages and redeploy.
+  Decide how long customer personal data is kept there (PDPL). Monthly report: not built yet.
 - Possible later: a git-based CMS (e.g. Decap CMS) so non-technical staff can edit the menu without a backend.

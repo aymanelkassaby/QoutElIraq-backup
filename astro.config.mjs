@@ -26,6 +26,9 @@ export default defineConfig({
       // GA4 is configured inside the GTM container, so there is no separate GA4 ID here (no double page views).
       PUBLIC_GTM_ID: envField.string({ context: 'client', access: 'public', optional: true }),
       PUBLIC_CLARITY_ID: envField.string({ context: 'client', access: 'public', optional: true }),
+      // Order receiver (QootBackend) base URL, e.g. https://api.qootaliraq.com — see src/data/orders-config.js.
+      // Empty = checkout works exactly as before (WhatsApp only, nothing recorded).
+      PUBLIC_ORDERS_API_URL: envField.string({ context: 'client', access: 'public', optional: true }),
     },
   },
 });

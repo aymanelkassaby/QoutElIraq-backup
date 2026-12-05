@@ -3,11 +3,88 @@
  *
  * Nothing is sent automatically: we open WhatsApp Click-to-Chat with a
  * pre-written Arabic message and the customer presses "Send" themselves.
+ *
+ * When PUBLIC_ORDERS_API_URL is set, a copy of the order is also posted to the order receiver
+ * (QootBackend) for monthly reports. That copy never blocks or replaces WhatsApp: it is sent in the
+ * background, and if it fails the customer notices nothing.
  */
 import { cart } from './cartStore.js';
 import { renderLines, bindLineActions, openDialog, lineName } from './cart.js';
 import { siteConfig, whatsappUrl } from '../data/siteConfig.js';
+import { ordersApiUrl } from '../data/orders-config.js';
 import { formatPrice } from '../i18n/ui.js';
+
+/* ── Marketing source (first page of the visit) ───────
+ * Kept for this browser tab only (sessionStorage): the utm_source tag, else the referring site's name.
+ * Only a short label like "instagram" — no identifiers. Sent with the order for the monthly report. */
+const SOURCE_KEY = 'qoot-source';
+const KNOWN_SOURCES = [
+  ['instagram', /(^|\.)instagram\.com$/],
+  ['facebook', /(^|\.)(facebook\.com|fb\.com|fb\.me)$/],
+  ['tiktok', /(^|\.)tiktok\.com$/],
+  ['snapchat', /(^|\.)snapchat\.com$/],
+  ['x', /(^|\.)(x\.com|twitter\.com|t\.co)$/],
+  ['whatsapp', /(^|\.)(whatsapp\.com|wa\.me)$/],
+  ['google', /(^|\.)google\.[a-z.]+$/],
+  ['bing', /(^|\.)bing\.com$/],
+];
+const toSourceSlug = (s) => s.toLowerCase().replace(/[^a-z0-9._-]/g, '').slice(0, 50);
+
+function rememberSource() {
+  try {
+    if (sessionStorage.getItem(SOURCE_KEY)) return;
+    let source = toSourceSlug(new URLSearchParams(location.search).get('utm_source') ?? '');
+    if (!source && document.referrer) {
+      const host = new URL(document.referrer).hostname;
+      if (host && host !== location.hostname) source = KNOWN_SOURCES.find(([, re]) => re.test(host))?.[0] ?? 'referral';
+    }
+    sessionStorage.setItem(SOURCE_KEY, source || 'direct');
+  } catch {
+    /* storage unavailable — the order is sent as "direct" */
+  }
+}
+rememberSource();
+
+function currentSource() {
+  try {
+    return sessionStorage.getItem(SOURCE_KEY) || 'direct';
+  } catch {
+    return 'direct';
+  }
+}
+
+/** Random id for this checkout. The receiver uses it to ignore a duplicate of the same order. */
+function newRequestId() {
+  if (crypto.randomUUID) return crypto.randomUUID();
+  const b = crypto.getRandomValues(new Uint8Array(16));
+  b[6] = (b[6] & 0x0f) | 0x40;
+  b[8] = (b[8] & 0x3f) | 0x80;
+  const h = [...b].map((x) => x.toString(16).padStart(2, '0')).join('');
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+}
+
+/**
+ * Posts a copy of the order to the receiver, fire-and-forget.
+ * - text/plain keeps it a "simple" request (no CORS preflight), so it is sent at once;
+ * - keepalive lets it finish even if this page is replaced by WhatsApp a moment later.
+ * The browser never sends prices: the receiver recomputes them from its own copy of the menu.
+ */
+function recordOrder(payload) {
+  if (!ordersApiUrl) return;
+  try {
+    fetch(`${ordersApiUrl}/api/v1/orders`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+      body: JSON.stringify(payload),
+      keepalive: true,
+      credentials: 'omit',
+    }).catch(() => {
+      /* receiver down or blocked — WhatsApp still carries the order */
+    });
+  } catch {
+    /* same */
+  }
+}
 
 const modal = document.querySelector('[data-checkout]');
 
@@ -159,6 +236,8 @@ if (modal) {
 
     return [
       `*طلب جديد — ${siteConfig.name.ar}*`,
+      // Reference of the recorded copy (first 8 characters of its request id), only when recording is on.
+      ...(data.reference ? [`*رقم الطلب:* ${data.reference}`] : []),
       '',
       `*الاسم:* ${data.name}`,
       `*الجوال:* ${data.phone}`,
@@ -202,7 +281,13 @@ if (modal) {
             ...(val('naShort') ? [`العنوان المختصر: ${normalizeShort(val('naShort'))}`] : []),
           ]
         : [`*عنوان التوصيل:* ${val('address')}`];
+
+    // A new id per submission: the receiver stores one order per id.
+    const requestId = ordersApiUrl ? newRequestId() : null;
+    const reference = requestId ? `${requestId.slice(0, 4)}-${requestId.slice(4, 8)}`.toUpperCase() : null;
+
     const message = buildMessage({
+      reference,
       name: val('name'),
       phone: normalizePhone(val('phone')),
       address,
@@ -210,6 +295,32 @@ if (modal) {
     });
     const url = whatsappUrl(message);
     if (!siteConfig.whatsappNumber) console.warn('[checkout] siteConfig.whatsappNumber is not set — WhatsApp will ask the customer to choose a chat.');
+
+    if (requestId) {
+      const national = addrType() === 'national';
+      recordOrder({
+        clientRequestId: requestId,
+        name: val('name'),
+        phone: normalizePhone(val('phone')),
+        addressType: national ? 'national' : 'text',
+        address: national ? null : val('address'),
+        national: national
+          ? {
+              buildingNumber: digits(val('naBuilding')),
+              street: val('naStreet'),
+              secondaryNumber: digits(val('naSecondary')),
+              district: val('naDistrict'),
+              city: val('naCity'),
+              postalCode: digits(val('naPostal')),
+              unit: val('naUnit') ? toLatinDigits(val('naUnit')) : null,
+              shortAddress: val('naShort') ? normalizeShort(val('naShort')) : null,
+            }
+          : null,
+        notes: val('notes') || null,
+        source: currentSource(),
+        items: cart.lines().map((l) => ({ key: l.id, quantity: l.qty })),
+      });
+    }
 
     reopen.href = url;
     signal('checkout:whatsapp', { addressType: addrType() });
