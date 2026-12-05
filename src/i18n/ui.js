@@ -9,9 +9,9 @@ export const locales = {
 
 const ui = {
   ar: {
-    'meta.title': 'قوت العراق | مطعم عراقي فاخر في السعودية',
+    'meta.title': 'قوت العراق | مطعم عراقي في الرياض — مشاوي ومسكوف',
     'meta.description':
-      'قوت العراق — تجربة طعام عراقية فاخرة في المملكة العربية السعودية. مسكوف على الحطب، قوزي، دولمة، وأطباق عراقية أصيلة. اطلب الآن عبر واتساب.',
+      'مطعم قوت العراق في الرياض: مشاوي على الفحم، سمج مسكوف، كباب عراقي، ولحم نعيمي طازج يومياً من مزارعنا. زورونا في الدار البيضاء أو اطلب عبر واتساب.',
     'preview.notice': 'نسخة معاينة — القائمة والأسعار والصور بيانات تجريبية مؤقتة.',
     'skip': 'تخطَّ إلى المحتوى',
 
@@ -92,8 +92,9 @@ const ui = {
     'addon.priceTbd': 'السعر يُؤكَّد عبر واتساب',
     'addon.choose': 'إضافات اختيارية',
 
-    'menuPage.metaTitle': 'قائمة الطعام | قوت العراق',
-    'menuPage.metaDescription': 'قائمة طعام قوت العراق كاملة — اختر أطباقك من كل الأقسام وأكمل طلبك عبر واتساب.',
+    'menuPage.metaTitle': 'منيو قوت العراق | أسعار المشاوي والأكل العراقي في الرياض',
+    'menuPage.metaDescription':
+      'منيو قوت العراق كامل بالأسعار: مشاوي وكباب عراقي، سمج مسكوف، دولمة، مقبلات وساندويتشات. اختر أطباقك واطلب عبر واتساب.',
     'menuPage.back': 'العودة إلى الرئيسية',
 
     'cats.title': 'أقسام القائمة',
@@ -237,9 +238,9 @@ const ui = {
   },
 
   en: {
-    'meta.title': 'Qoot Al Iraq | Fine Iraqi Dining in Saudi Arabia',
+    'meta.title': 'Qoot Al Iraq | Iraqi Restaurant in Riyadh — Grills & Masgouf',
     'meta.description':
-      'Qoot Al Iraq — a fine Iraqi dining experience in Saudi Arabia. Wood-fired masgouf, quzi, dolma and authentic Iraqi dishes. Order via WhatsApp.',
+      'Authentic Iraqi restaurant in Riyadh: charcoal grills, Masgouf fish, Iraqi kebab and fresh Naimi lamb daily from our own farms. Visit us in Ad Dar Al Baida or order on WhatsApp.',
     'preview.notice': 'Preview build — menu, prices and photography are temporary sample content.',
     'skip': 'Skip to content',
 
@@ -319,8 +320,9 @@ const ui = {
     'addon.priceTbd': 'price confirmed on WhatsApp',
     'addon.choose': 'Optional extras',
 
-    'menuPage.metaTitle': 'Menu | Qoot Al Iraq',
-    'menuPage.metaDescription': 'The full Qoot Al Iraq menu — choose dishes from every category and complete your order on WhatsApp.',
+    'menuPage.metaTitle': 'Qoot Al Iraq Menu & Prices | Iraqi Grills in Riyadh',
+    'menuPage.metaDescription':
+      'Full Qoot Al Iraq menu with prices: Iraqi kebab and grills, Masgouf fish, dolma, mezze and sandwiches. Pick your dishes and order on WhatsApp.',
     'menuPage.back': 'Back to home',
 
     'cats.title': 'Menu Categories',
