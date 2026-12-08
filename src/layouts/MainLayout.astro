@@ -15,7 +15,7 @@ interface Props {
   title?: string;
   description?: string;
   /** Which page this is — drives hreflang alternates, the language switch and nav links. */
-  page?: 'home' | 'menu';
+  page?: 'home' | 'menu' | 'allergens';
 }
 
 const { lang, page = 'home' } = Astro.props;

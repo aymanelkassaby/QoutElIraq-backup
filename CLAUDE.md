@@ -133,5 +133,5 @@ Global chrome: `WhatsAppButton` (floating, bottom-left, burgundy), `Cart` (drawe
 - Real photography in `public/images/` + a 1200×630 `ogImage`.
 - Push to GitHub, connect Cloudflare Pages, register the domain in the restaurant owner's name.
 - Deploy the order receiver (QootBackend `docs/DEPLOY.md`), then set `PUBLIC_ORDERS_API_URL` in Cloudflare Pages and redeploy.
-  Decide how long customer personal data is kept there (PDPL). Monthly report: not built yet.
+  Decide how long customer personal data is kept there (PDPL). Monthly report + cleanup: `src/Qoot.Tools` there (see its README).
 - Possible later: a git-based CMS (e.g. Decap CMS) so non-technical staff can edit the menu without a backend.

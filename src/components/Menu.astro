@@ -94,7 +94,7 @@ const groups = categories
                       <span class="menu-item__cal-label">{t('cal.label')}:</span> {calText(item.calories)}
                     </p>
                   )}
-                  {item.allergens && (
+                  {item.allergens && item.allergens.length > 0 && (
                     <p class="menu-item__cal menu-item__allergen">
                       <span class="menu-item__cal-label">{t('allergen.label')}:</span> {allergenText(item.allergens)}
                     </p>

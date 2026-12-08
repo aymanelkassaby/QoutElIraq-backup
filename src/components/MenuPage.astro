@@ -13,6 +13,7 @@ const { lang } = Astro.props;
 const t = useTranslations(lang);
 const Back = lang === 'ar' ? ArrowRight : ArrowLeft;
 const home = pagePath(lang);
+const allergensHref = pagePath(lang, 'allergens');
 ---
 
 <MainLayout lang={lang} page="menu" title={t('menuPage.metaTitle')} description={t('menuPage.metaDescription')}>
@@ -22,11 +23,15 @@ const home = pagePath(lang);
     <Menu lang={lang} />
   </div>
 
-  <div class="menu-outro ornament">
-    <a class="btn btn--outline" href={home}>
-      <Back aria-hidden="true" />
-      {t('menuPage.back')}
-    </a>
+  <div class="menu-outro">
+    <p class="ornament" aria-hidden="true"></p>
+    <div class="menu-outro__actions">
+      <a class="btn btn--outline" href={allergensHref}>{t('allergensPage.link')}</a>
+      <a class="btn btn--outline" href={home}>
+        <Back aria-hidden="true" />
+        {t('menuPage.back')}
+      </a>
+    </div>
   </div>
 </MainLayout>
 
@@ -39,5 +44,14 @@ const home = pagePath(lang);
   .menu-outro {
     padding-bottom: var(--section-pad);
     margin-top: calc(-1 * var(--space-7));
+  }
+
+  .menu-outro__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+    margin-top: var(--space-5);
   }
 </style>

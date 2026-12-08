@@ -10,7 +10,7 @@ import { siteConfig } from '../data/siteConfig.js';
 import { locales, pagePath } from '../i18n/ui.js';
 
 // Public pages of the site (the names pagePath() understands).
-const pages = ['home', 'menu'];
+const pages = ['home', 'menu', 'allergens'];
 
 export function GET({ site }) {
   const base = site ?? new URL(siteConfig.siteUrl);

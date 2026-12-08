@@ -1,0 +1,217 @@
+---
+/**
+ * Allergens page (/menu/allergens/, /en/menu/allergens/).
+ * Dishes grouped by allergen type — built from the site's own data (menu.js + allergens.js),
+ * which mirrors the restaurant's printed «مسببات الحساسية» menu page exactly.
+ * Only items the sheet lists appear; the grouping order follows the printed page.
+ */
+import ArrowLeft from '@lucide/astro/icons/arrow-left';
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+import Wheat from '@lucide/astro/icons/wheat';
+import Milk from '@lucide/astro/icons/milk';
+import Egg from '@lucide/astro/icons/egg';
+import Fish from '@lucide/astro/icons/fish';
+import Info from '@lucide/astro/icons/info';
+import MainLayout from '../layouts/MainLayout.astro';
+import SectionHeading from './ui/SectionHeading.astro';
+import { menuItems, categories } from '../data/menu.js';
+import { useTranslations, pagePath } from '../i18n/ui.js';
+
+interface Props {
+  lang: 'ar' | 'en';
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const Back = lang === 'ar' ? ArrowRight : ArrowLeft;
+const menuHref = pagePath(lang, 'menu');
+
+// Grouping order follows the printed allergens page.
+const order = ['sesame', 'gluten', 'milk', 'egg', 'fish'] as const;
+const ICONS: Record<string, any> = { gluten: Wheat, milk: Milk, egg: Egg, fish: Fish };
+
+// The four platter sizes share the same allergens — collapse them to the category name.
+const platterName = categories.find((c) => c.id === 'platters')?.name[lang] ?? '';
+const labelFor = (it: (typeof menuItems)[number]) => (it.category === 'platters' ? platterName : it.name[lang]);
+
+// Sheet entries that are not orderable menu items (served alongside dishes).
+const extras: Record<string, string[]> = {
+  gluten: [t('allergensPage.extra.bread')],
+  milk: [t('allergensPage.extra.laban')],
+};
+
+const groups = order
+  .map((key) => {
+    const labels: string[] = [];
+    for (const it of menuItems) {
+      if (Array.isArray(it.allergens) && it.allergens.includes(key)) {
+        const l = labelFor(it);
+        if (!labels.includes(l)) labels.push(l);
+      }
+    }
+    for (const e of extras[key] ?? []) if (!labels.includes(e)) labels.push(e);
+    return { key, labels };
+  })
+  .filter((g) => g.labels.length);
+---
+
+<MainLayout lang={lang} page="allergens" title={t('allergensPage.metaTitle')} description={t('allergensPage.metaDescription')}>
+  <section class="section allerg">
+    <div class="container container--narrow">
+      <SectionHeading
+        eyebrow={t('allergensPage.eyebrow')}
+        title={t('allergensPage.title')}
+        subtitle={t('allergensPage.subtitle')}
+        level="h1"
+      />
+
+      <ul class="allerg__grid" role="list">
+        {
+          groups.map((g) => (
+            <li class="allerg-card" data-reveal>
+              <h2 class="allerg-card__title">
+                <span class="allerg-card__icon" aria-hidden="true">
+                  {g.key === 'sesame' ? (
+                    <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" width="22" height="22">
+                      <ellipse cx="7" cy="9" rx="1.5" ry="2.5" transform="rotate(-22 7 9)" />
+                      <ellipse cx="13" cy="7" rx="1.5" ry="2.5" transform="rotate(14 13 7)" />
+                      <ellipse cx="17.5" cy="11" rx="1.5" ry="2.5" transform="rotate(-8 17.5 11)" />
+                      <ellipse cx="10" cy="14.5" rx="1.5" ry="2.5" transform="rotate(26 10 14.5)" />
+                      <ellipse cx="15.5" cy="16.5" rx="1.5" ry="2.5" transform="rotate(-26 15.5 16.5)" />
+                    </svg>
+                  ) : (
+                    (() => {
+                      const Icon = ICONS[g.key];
+                      return <Icon size={22} />;
+                    })()
+                  )}
+                </span>
+                <span>{t(`allergen.${g.key}`)}</span>
+              </h2>
+              <ul class="allerg-card__list" role="list">
+                {g.labels.map((l) => (
+                  <li>{l}</li>
+                ))}
+              </ul>
+            </li>
+          ))
+        }
+      </ul>
+
+      <p class="allerg__note" data-reveal>
+        <Info aria-hidden="true" />
+        <span>{t('allergensPage.disclaimer')}</span>
+      </p>
+      <p class="allerg__source">{t('allergensPage.source')}</p>
+
+      <div class="allerg__outro ornament">
+        <a class="btn btn--outline" href={menuHref}>
+          <Back aria-hidden="true" />
+          {t('allergensPage.backToMenu')}
+        </a>
+      </div>
+    </div>
+  </section>
+</MainLayout>
+
+<style>
+  /* Clear the fixed header, then the normal section rhythm below it */
+  .allerg {
+    padding-top: calc(var(--nav-height) + var(--banner-height) + var(--space-7));
+  }
+
+  .allerg__grid {
+    display: grid;
+    gap: var(--space-5);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  }
+
+  .allerg-card {
+    display: grid;
+    gap: var(--space-4);
+    padding: var(--space-5);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .allerg-card__title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--color-border);
+    color: var(--gold-light);
+    font-size: var(--fs-xl);
+  }
+
+  .allerg-card__icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 50%;
+    background: var(--gold-faint);
+    color: var(--gold);
+  }
+
+  .allerg-card__list {
+    display: grid;
+    gap: var(--space-2);
+    color: var(--color-text-soft);
+    font-size: var(--fs-md);
+    line-height: 1.6;
+  }
+
+  .allerg-card__list li {
+    position: relative;
+    padding-inline-start: var(--space-4);
+  }
+
+  /* Small gold diamond bullet (RTL-safe via logical inset) */
+  .allerg-card__list li::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: 0;
+    top: 0.62em;
+    width: 0.4rem;
+    height: 0.4rem;
+    background: var(--gold);
+    transform: rotate(45deg);
+    opacity: 0.85;
+  }
+
+  .allerg__note {
+    display: flex;
+    gap: var(--space-3);
+    align-items: flex-start;
+    margin-top: var(--space-7);
+    padding: var(--space-4) var(--space-5);
+    background: var(--gold-faint);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    color: var(--color-text-soft);
+    font-size: var(--fs-sm);
+    line-height: 1.75;
+  }
+
+  .allerg__note :global(svg) {
+    flex-shrink: 0;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: 0.2rem;
+    color: var(--gold);
+  }
+
+  .allerg__source {
+    margin-top: var(--space-3);
+    color: var(--color-text-muted);
+    font-size: var(--fs-xs);
+    text-align: center;
+  }
+
+  .allerg__outro {
+    margin-top: var(--space-8);
+  }
+</style>

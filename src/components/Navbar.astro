@@ -9,7 +9,7 @@ import { useTranslations, pagePath } from '../i18n/ui.js';
 
 interface Props {
   lang: 'ar' | 'en';
-  page?: 'home' | 'menu';
+  page?: 'home' | 'menu' | 'allergens';
 }
 const { lang, page = 'home' } = Astro.props;
 const t = useTranslations(lang);

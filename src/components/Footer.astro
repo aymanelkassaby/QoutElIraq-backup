@@ -11,7 +11,7 @@ import { analyticsEnabled } from '../data/analytics-config.js';
 
 interface Props {
   lang: 'ar' | 'en';
-  page?: 'home' | 'menu';
+  page?: 'home' | 'menu' | 'allergens';
 }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
@@ -21,6 +21,7 @@ const home = pagePath(lang);
 const nav = [
   { href: `${home}#about`, label: t('nav.about') },
   { href: menuUrl(lang), label: t('nav.menu') },
+  { href: pagePath(lang, 'allergens'), label: t('allergensPage.link') },
   { href: `${home}#gallery`, label: t('nav.gallery') },
   { href: `${home}#location`, label: t('nav.location') },
 ];

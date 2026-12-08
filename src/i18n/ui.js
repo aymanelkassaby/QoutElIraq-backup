@@ -43,8 +43,8 @@ const ui = {
     'about.p2': '[قصة المطعم — مؤسسوه وبداياته — تُضاف من قِبل المالك]',
     'about.pillar1.title': 'وصفات الأجداد',
     'about.pillar1.text': 'أطباق تقليدية تُحضَّر بالطريقة العراقية الأصيلة.',
-    'about.pillar2.title': 'نار الحطب والتنور',
-    'about.pillar2.text': 'مسكوف على الحطب وخبز التنور كما في بغداد.',
+    'about.pillar2.title': 'نار الفحم والتنور',
+    'about.pillar2.text': 'مشويات على الفحم وخبز التنور كما في بغداد.',
     'about.pillar3.title': 'ضيافة عراقية',
     'about.pillar3.text': 'كرم المائدة العراقية في كل تفصيل.',
 
@@ -97,6 +97,21 @@ const ui = {
       'منيو قوت العراق كامل بالأسعار: مشاوي وكباب عراقي، سمج مسكوف، دولمة، مقبلات وساندويتشات. اختر أطباقك واطلب عبر واتساب.',
     'menuPage.back': 'العودة إلى الرئيسية',
 
+    'allergensPage.metaTitle': 'مسببات الحساسية في أطباق قوت العراق',
+    'allergensPage.metaDescription':
+      'دليل مسببات الحساسية في أطباق قوت العراق، مرتّبة حسب النوع: السمسم، الغلوتين (القمح)، الحليب ومشتقاته، البيض، والأسماك.',
+    'allergensPage.eyebrow': 'معلومة تهمّك',
+    'allergensPage.title': 'مسببات الحساسية',
+    'allergensPage.subtitle':
+      'الأصناف مرتّبة حسب نوع مُسبّب الحساسية، منقولة من قائمة المطعم. وأي صنف غير مذكور هنا لا تظهر عليه هذه المسببات.',
+    'allergensPage.disclaimer':
+      'تُحضَّر أطباقنا في مطبخ واحد يستخدم السمسم والطحينة والحليب والبيض والقمح والأسماك، لذا قد تحتوي أصناف أخرى على آثارٍ منها. لأي حساسية شديدة، يُرجى إبلاغنا قبل الطلب.',
+    'allergensPage.source': 'المصدر: صفحة مسببات الحساسية في قائمة المطعم.',
+    'allergensPage.backToMenu': 'العودة إلى القائمة',
+    'allergensPage.link': 'مسببات الحساسية',
+    'allergensPage.extra.bread': 'الخبز (يُقدَّم مع الساندويتشات)',
+    'allergensPage.extra.laban': 'لبن خيار',
+
     'cats.title': 'أقسام القائمة',
     'cats.subtitle': 'اختر القسم الذي تشتهيه وتصفّح أطباقه كاملة في صفحة القائمة.',
     'cats.browse': 'تصفّح القسم',
@@ -116,7 +131,7 @@ const ui = {
 
     'reco.eyebrow': 'مختارات مطبخنا',
     'reco.title': 'ترشيحاتنا ليك',
-    'reco.subtitle': 'أطباق اخترناها لتكون بدايتك مع المائدة العراقية — من مشاوي الحطب إلى أطباق الطبخ الهادئ.',
+    'reco.subtitle': 'أطباق اخترناها لتكون بدايتك مع المائدة العراقية — من مشاوي الفحم إلى أطباق الطبخ الهادئ.',
     'reco.featured': 'اختيارنا الأول',
     'reco.tag': 'من ترشيحاتنا',
     'reco.fullMenu': 'تصفّح القائمة كاملة',
@@ -272,8 +287,8 @@ const ui = {
     'about.p2': '[Restaurant story — founders and beginnings — to be provided by the owner]',
     'about.pillar1.title': 'Ancestral recipes',
     'about.pillar1.text': 'Traditional dishes prepared the authentic Iraqi way.',
-    'about.pillar2.title': 'Wood fire & tannour',
-    'about.pillar2.text': 'Wood-fired masgouf and tannour bread, as in Baghdad.',
+    'about.pillar2.title': 'Charcoal & tannour',
+    'about.pillar2.text': 'Charcoal grills and tannour bread, as in Baghdad.',
     'about.pillar3.title': 'Iraqi hospitality',
     'about.pillar3.text': 'The generosity of the Iraqi table in every detail.',
 
@@ -325,6 +340,21 @@ const ui = {
       'Full Qoot Al Iraq menu with prices: Iraqi kebab and grills, Masgouf fish, dolma, mezze and sandwiches. Pick your dishes and order on WhatsApp.',
     'menuPage.back': 'Back to home',
 
+    'allergensPage.metaTitle': 'Allergens in Qoot Al Iraq dishes',
+    'allergensPage.metaDescription':
+      'Allergen guide for Qoot Al Iraq dishes, grouped by type: sesame, gluten (wheat), milk, eggs and fish.',
+    'allergensPage.eyebrow': 'Good to know',
+    'allergensPage.title': 'Allergens',
+    'allergensPage.subtitle':
+      'Dishes grouped by allergen, taken from the restaurant’s menu. Any dish not listed here does not show these allergens.',
+    'allergensPage.disclaimer':
+      'Our dishes are prepared in one kitchen that uses sesame, tahini, milk, eggs, wheat and fish, so other items may contain traces. For any serious allergy, please let us know before ordering.',
+    'allergensPage.source': 'Source: the allergens page of the restaurant’s menu.',
+    'allergensPage.backToMenu': 'Back to the menu',
+    'allergensPage.link': 'Allergens',
+    'allergensPage.extra.bread': 'Bread (served with sandwiches)',
+    'allergensPage.extra.laban': 'Yoghurt with cucumber',
+
     'cats.title': 'Menu Categories',
     'cats.subtitle': 'Choose a category and browse all of its dishes on the menu page.',
     'cats.browse': 'Browse category',
@@ -336,7 +366,7 @@ const ui = {
 
     'reco.eyebrow': 'From our kitchen',
     'reco.title': 'Our Recommendations',
-    'reco.subtitle': 'Dishes we chose as your introduction to the Iraqi table — from the wood-fire grill to slow-cooked classics.',
+    'reco.subtitle': 'Dishes we chose as your introduction to the Iraqi table — from the charcoal grill to slow-cooked classics.',
     'reco.featured': 'Our first pick',
     'reco.tag': 'Recommended',
     'reco.fullMenu': 'Browse the full menu',
@@ -474,7 +504,9 @@ export function getDictionary(lang) {
 /** Page paths per locale. The menu page lives at /menu/ and /en/menu/; a category is /menu/#<category-id>. */
 export function pagePath(lang, page = 'home') {
   const base = locales[lang]?.path ?? '/';
-  return page === 'menu' ? `${base}menu/` : base;
+  if (page === 'menu') return `${base}menu/`;
+  if (page === 'allergens') return `${base}menu/allergens/`;
+  return base;
 }
 
 export function menuUrl(lang, categoryId) {

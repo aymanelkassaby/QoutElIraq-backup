@@ -12,6 +12,12 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev", "--", "--port", "4322"],
       "port": 4322
+    },
+    {
+      "name": "order-video",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["C:/Users/ayman/QootBackend/tools/order-video/serve.mjs", "4330"],
+      "port": 4330
     }
   ]
 }
