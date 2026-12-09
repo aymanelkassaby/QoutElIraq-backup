@@ -12,6 +12,7 @@ const ui = {
     'meta.title': 'قوت العراق | مطعم عراقي في الرياض — مشاوي ومسكوف',
     'meta.description':
       'مطعم قوت العراق في الرياض: مشاوي على الفحم، سمج مسكوف، كباب عراقي، ولحم نعيمي طازج يومياً من مزارعنا. زورونا في الدار البيضاء أو اطلب عبر واتساب.',
+    'meta.ogImageAlt': 'قوت العراق، مطعم عراقي في الرياض: سفرة مشاوي وكبة وخبز تنور',
     'preview.notice': 'نسخة معاينة — القائمة والأسعار والصور بيانات تجريبية مؤقتة.',
     'skip': 'تخطَّ إلى المحتوى',
 
@@ -256,6 +257,7 @@ const ui = {
     'meta.title': 'Qoot Al Iraq | Iraqi Restaurant in Riyadh — Grills & Masgouf',
     'meta.description':
       'Authentic Iraqi restaurant in Riyadh: charcoal grills, Masgouf fish, Iraqi kebab and fresh Naimi lamb daily from our own farms. Visit us in Ad Dar Al Baida or order on WhatsApp.',
+    'meta.ogImageAlt': 'Qoot Al Iraq, Iraqi restaurant in Riyadh: a table of grills, kubba and tannour bread',
     'preview.notice': 'Preview build — menu, prices and photography are temporary sample content.',
     'skip': 'Skip to content',
 

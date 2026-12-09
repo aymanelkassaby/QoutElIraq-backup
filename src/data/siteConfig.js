@@ -46,6 +46,13 @@ export const siteConfig = {
     en: [['Sat – Wed', '12:00 PM – 1:00 AM'], ['Thu & Fri', '12:00 PM – 2:00 AM']],
   },
 
+  // The same hours in the form search engines read (schema.org). Keep in step with `hours` above and the Google listing.
+  // A closing time after midnight belongs to the opening day.
+  openingHours: [
+    { days: ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday'], opens: '12:00', closes: '01:00' },
+    { days: ['Thursday', 'Friday'], opens: '12:00', closes: '02:00' },
+  ],
+
   social: {
     // Official profiles, URLs exactly as supplied by the owner (2026-11-09). Empty = no icon shown.
     instagram: { handle: '@qoutaliraq', url: 'https://www.instagram.com/qoutaliraq?dlrf=MXhzdzlqbmh4NHp1Zw==' }, // new link from the owner (2026-11-12)
@@ -62,6 +69,9 @@ export const siteConfig = {
     city: { ar: 'الرياض 14518', en: 'Riyadh 14518' },
     address: { ar: 'طريق عرفات، الدار البيضاء', en: 'Arafat Rd, Ad Dar Al Baida' },
     mapsUrl: 'https://maps.google.com/?cid=17873095313229866353',
+    // Structured data only (schema.org): the same address split into parts, and the pin of the Google listing.
+    postal: { locality: { ar: 'الرياض', en: 'Riyadh' }, postalCode: '14518', country: 'SA' },
+    geo: { latitude: 24.5709561, longitude: 46.7783075 },
     placeholder: false,
   },
 
@@ -79,7 +89,7 @@ export const siteConfig = {
   images: {
     hero: null, // e.g. '/images/hero.jpg'
     about: null,
-    ogImage: null, // PLACEHOLDER — 1200×630 JPG/PNG for social sharing, e.g. '/images/og.jpg'
+    ogImage: '/images/og.jpg', // 1200×630, the feast-table photo + logo (2026-12-09); source: tools/og-image.html
   },
 
   /**
