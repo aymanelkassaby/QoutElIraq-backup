@@ -9,10 +9,10 @@ export const locales = {
 
 const ui = {
   ar: {
-    'meta.title': 'قوت العراق | مطعم عراقي في الرياض — مشاوي ومسكوف',
+    'meta.title': 'قوت العراق | مطعم مشويات عراقية في الرياض',
     'meta.description':
       'مطعم قوت العراق في الرياض: مشاوي على الفحم، سمج مسكوف، كباب عراقي، ولحم نعيمي طازج يومياً من مزارعنا. زورونا في الدار البيضاء أو اطلب عبر واتساب.',
-    'meta.ogImageAlt': 'قوت العراق، مطعم عراقي في الرياض: سفرة مشاوي وكبة وخبز تنور',
+    'meta.ogImageAlt': 'قوت العراق، مطعم مشويات عراقية في الرياض: سفرة مشاوي وكبة وخبز تنور',
     'preview.notice': 'نسخة معاينة — القائمة والأسعار والصور بيانات تجريبية مؤقتة.',
     'skip': 'تخطَّ إلى المحتوى',
 
@@ -168,7 +168,7 @@ const ui = {
     'reviews.note': 'يعرض Google هنا حتى 5 تقييمات يختارها بنفسه، وقد لا تكون الأحدث. كل التقييمات متاحة على خرائط Google.',
     'reviews.source': 'التقييمات من',
 
-    'footer.about': 'مطعم عراقي فاخر يقدّم أصالة المطبخ العراقي في المملكة العربية السعودية.',
+    'footer.about': 'مطعم مشويات عراقية فاخر يقدّم أصالة المطبخ العراقي في المملكة العربية السعودية.',
     'footer.explore': 'استكشف',
     'footer.contact': 'تواصل معنا',
     'footer.location': 'العنوان',
@@ -254,10 +254,10 @@ const ui = {
   },
 
   en: {
-    'meta.title': 'Qoot Al Iraq | Iraqi Restaurant in Riyadh — Grills & Masgouf',
+    'meta.title': 'Qoot Al Iraq | Iraqi Grill Restaurant in Riyadh',
     'meta.description':
-      'Authentic Iraqi restaurant in Riyadh: charcoal grills, Masgouf fish, Iraqi kebab and fresh Naimi lamb daily from our own farms. Visit us in Ad Dar Al Baida or order on WhatsApp.',
-    'meta.ogImageAlt': 'Qoot Al Iraq, Iraqi restaurant in Riyadh: a table of grills, kubba and tannour bread',
+      'Authentic Iraqi grill restaurant in Riyadh: charcoal grills, Masgouf fish, Iraqi kebab and fresh Naimi lamb daily from our own farms. Visit us in Ad Dar Al Baida or order on WhatsApp.',
+    'meta.ogImageAlt': 'Qoot Al Iraq, Iraqi grill restaurant in Riyadh: a table of grills, kubba and tannour bread',
     'preview.notice': 'Preview build — menu, prices and photography are temporary sample content.',
     'skip': 'Skip to content',
 
@@ -404,7 +404,7 @@ const ui = {
     'reviews.note': 'Google provides up to 5 reviews here, selected by Google and not necessarily the newest. All reviews are on Google Maps.',
     'reviews.source': 'Reviews from',
 
-    'footer.about': 'A fine Iraqi restaurant bringing authentic Iraqi cuisine to Saudi Arabia.',
+    'footer.about': 'A fine Iraqi grill restaurant bringing authentic Iraqi cuisine to Saudi Arabia.',
     'footer.explore': 'Explore',
     'footer.contact': 'Contact',
     'footer.location': 'Address',
