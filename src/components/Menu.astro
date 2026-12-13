@@ -7,8 +7,8 @@
 import Media from './ui/Media.astro';
 import AddToCartButton from './ui/AddToCartButton.astro';
 import Star from './ui/Star.astro';
-import { categories, menuItems, priceFrom } from '../data/menu.js';
-import { useTranslations, formatPriceHtml, formatDishCount } from '../i18n/ui.js';
+import { categories, menuItems, priceFrom, isCharcoalGrilled } from '../data/menu.js';
+import { useTranslations, formatPriceHtml, formatDishCount, photoAlt } from '../i18n/ui.js';
 
 interface Props {
   lang: 'ar' | 'en';
@@ -68,7 +68,7 @@ const groups = categories
                 {item.image && (
                   <Media
                     src={item.image}
-                    alt={item.name[lang]}
+                    alt={photoAlt(lang, item.name[lang], isCharcoalGrilled(item.category))}
                     lang={lang}
                     ratio="1 / 1"
                     compact

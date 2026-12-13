@@ -7,8 +7,8 @@ import SectionHeading from './ui/SectionHeading.astro';
 import AddToCartButton from './ui/AddToCartButton.astro';
 import DishCard from './ui/DishCard.astro';
 import Star from './ui/Star.astro';
-import { recommendations, categories } from '../data/menu.js';
-import { useTranslations, formatPriceHtml, menuUrl } from '../i18n/ui.js';
+import { recommendations, categories, isCharcoalGrilled } from '../data/menu.js';
+import { useTranslations, formatPriceHtml, menuUrl, photoAlt } from '../i18n/ui.js';
 
 interface Props {
   lang: 'ar' | 'en';
@@ -30,7 +30,7 @@ const featuredCategory = featured && categories.find((c) => c.id === featured.ca
       featured && (
         <article class="reco__feature" data-reveal aria-labelledby="reco-feature-name">
           <div class="reco__feature-media">
-            <Media src={featured.image} alt={featured.name[lang]} lang={lang} ratio="5 / 4" sizes="(min-width: 960px) 55vw, 100vw" />
+            <Media src={featured.image} alt={photoAlt(lang, featured.name[lang], isCharcoalGrilled(featured.category))} lang={lang} ratio="5 / 4" sizes="(min-width: 960px) 55vw, 100vw" />
           </div>
           <div class="reco__feature-body">
             <p class="reco__label">

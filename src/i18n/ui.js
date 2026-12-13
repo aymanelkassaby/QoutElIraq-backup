@@ -251,6 +251,7 @@ const ui = {
     'wa.greeting': 'مرحباً، أود الاستفسار عن مطعم قوت العراق.',
 
     'placeholder.photo': 'صورة مؤقتة',
+    'alt.charcoal': '{name} — مشاوي على الفحم',
   },
 
   en: {
@@ -487,6 +488,7 @@ const ui = {
     'wa.greeting': 'مرحباً، أود الاستفسار عن مطعم قوت العراق.',
 
     'placeholder.photo': 'Photo placeholder',
+    'alt.charcoal': '{name}, charcoal-grilled',
   },
 };
 
@@ -520,6 +522,11 @@ export function formatDishCount(count, lang = 'ar', categoryId = '') {
   const group = categoryId === 'drinks' ? 'cats.drinks' : 'cats.count';
   const key = `${group}.${new Intl.PluralRules(lang).select(count)}`;
   return useTranslations(lang)(getDictionary(lang)[key] ? key : `${group}.other`, { count });
+}
+
+/** Alt text of a dish photo: the dish name, plus "over charcoal" for grilled dishes (isCharcoalGrilled in menu.js). */
+export function photoAlt(lang, name, charcoalGrilled = false) {
+  return charcoalGrilled ? useTranslations(lang)('alt.charcoal', { name }) : name;
 }
 
 /** Plain-text price ("35 ر.س" / "SAR 35") — for the WhatsApp message and aria labels, where the symbol can't render. */

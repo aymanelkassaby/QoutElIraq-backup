@@ -2,8 +2,8 @@
 /** Compact dish card used by Our Recommendations. */
 import Media from './Media.astro';
 import AddToCartButton from './AddToCartButton.astro';
-import { categories } from '../../data/menu.js';
-import { formatPriceHtml } from '../../i18n/ui.js';
+import { categories, isCharcoalGrilled } from '../../data/menu.js';
+import { formatPriceHtml, photoAlt } from '../../i18n/ui.js';
 
 interface Props {
   item: any;
@@ -16,7 +16,7 @@ const category = categories.find((c) => c.id === item.category);
 
 <article class="dish-card">
   <div class="dish-card__media">
-    <Media src={item.image} alt={item.name[lang]} lang={lang} ratio="4 / 3" sizes="(min-width: 1024px) 25vw, 80vw" />
+    <Media src={item.image} alt={photoAlt(lang, item.name[lang], isCharcoalGrilled(item.category))} lang={lang} ratio="4 / 3" sizes="(min-width: 1024px) 25vw, 80vw" />
     {badge && <span class="dish-card__badge">{badge}</span>}
   </div>
   <div class="dish-card__body">

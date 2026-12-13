@@ -56,6 +56,10 @@ export const categories = [
 // and the menu page shows them as a text list. The image files themselves are kept in /public.
 export const textOnlyCategories = new Set(['drinks']);
 
+/** Categories cooked over charcoal: their dish photos say so in the alt text (photoAlt in i18n/ui.js). */
+const charcoalGrilledCategories = new Set(['grills', 'mixed', 'platters']);
+export const isCharcoalGrilled = (categoryId) => charcoalGrilledCategories.has(categoryId);
+
 const item = (category, id, ar, en, rest) => ({
   id,
   category,
