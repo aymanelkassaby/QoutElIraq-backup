@@ -41,7 +41,13 @@ const jsonLd = {
   hasMenu: new URL(pagePath(lang, 'menu'), site).href,
   servesCuisine: ['Iraqi', 'Grill', 'Barbecue', 'Middle Eastern'],
   currenciesAccepted: siteConfig.currency.code,
-  areaServed: 'SA',
+  areaServed: siteConfig.deliveryRadiusKm
+    ? {
+        '@type': 'GeoCircle',
+        geoMidpoint: { '@type': 'GeoCoordinates', ...siteConfig.location.geo },
+        geoRadius: siteConfig.deliveryRadiusKm * 1000, // metres
+      }
+    : 'SA',
   address: {
     '@type': 'PostalAddress',
     streetAddress: location.address[lang],
@@ -61,8 +67,8 @@ const jsonLd = {
   logo: new URL('/images/brand/logo-192w.png', site).href,
   ...(ogImage && { image: ogImage }),
   ...(() => {
-    const { instagram, tiktok, snapchat, x } = siteConfig.social;
-    const sameAs = [instagram.url, tiktok, snapchat, x].filter(Boolean);
+    const { instagram, facebook, tiktok, snapchat, x } = siteConfig.social;
+    const sameAs = [instagram.url, facebook, tiktok, snapchat, x].filter(Boolean);
     return sameAs.length ? { sameAs } : {};
   })(),
 };

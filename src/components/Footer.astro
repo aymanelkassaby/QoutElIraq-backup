@@ -28,10 +28,11 @@ const nav = [
 
 const socials = [
   { name: 'instagram', url: social.instagram.url, label: 'Instagram' },
+  { name: 'facebook', url: social.facebook, label: 'Facebook' },
   { name: 'tiktok', url: social.tiktok, label: 'TikTok' },
   { name: 'snapchat', url: social.snapchat, label: 'Snapchat' },
   { name: 'x', url: social.x, label: 'X' },
-].filter((s) => s.url) as { name: 'instagram' | 'tiktok' | 'snapchat' | 'x'; url: string; label: string }[];
+].filter((s) => s.url) as { name: 'instagram' | 'facebook' | 'tiktok' | 'snapchat' | 'x'; url: string; label: string }[];
 
 const year = new Date().getFullYear();
 ---
@@ -248,7 +249,7 @@ const year = new Date().getFullYear();
   }
 
   /* Brand-coloured marks keep their colours on hover, so the circle only lights up softly instead of turning gold */
-  .footer__social a:has(:global(.brand-instagram, .brand-tiktok, .brand-snapchat, .brand-x, .brand-wa)):hover {
+  .footer__social a:has(:global(.brand-instagram, .brand-facebook, .brand-tiktok, .brand-snapchat, .brand-x, .brand-wa)):hover {
     background: var(--gold-faint);
     border-color: var(--gold);
   }

@@ -9,9 +9,9 @@ export const locales = {
 
 const ui = {
   ar: {
-    'meta.title': 'قوت العراق | مطعم مشويات عراقية في الرياض',
+    'meta.title': 'قوت العراق | مطعم مشويات عراقية وتوصيل في الرياض',
     'meta.description':
-      'مطعم قوت العراق في الرياض: مشاوي على الفحم، سمج مسكوف، كباب عراقي، ولحم نعيمي طازج يومياً من مزارعنا. زورونا في الدار البيضاء أو اطلب عبر واتساب.',
+      'مطعم قوت العراق في الرياض: مشاوي على الفحم، سمج مسكوف، كباب عراقي، ولحم نعيمي طازج يومياً من مزارعنا. زورونا في الدار البيضاء، أو اطلب توصيلاً حتى 15 كم عبر واتساب.',
     'meta.ogImageAlt': 'قوت العراق، مطعم مشويات عراقية في الرياض: سفرة مشاوي وكبة وخبز تنور',
     'preview.notice': 'نسخة معاينة — القائمة والأسعار والصور بيانات تجريبية مؤقتة.',
     'skip': 'تخطَّ إلى المحتوى',
@@ -149,6 +149,7 @@ const ui = {
     'location.directions': 'الاتجاهات على خرائط Google',
     'location.viewMap': 'عرض على خرائط Google',
     'location.mapPending': 'رابط الخريطة يُضاف عند توفر العنوان',
+    'location.delivery': 'توصيل حتى {km} كم حول المطعم خلال ساعات العمل، ورسوم التوصيل تُحدَّد على واتساب',
 
     'reviews.eyebrow': 'من ضيوف قوت العراق',
     'reviews.title': 'آراء عملائنا',
@@ -255,9 +256,9 @@ const ui = {
   },
 
   en: {
-    'meta.title': 'Qoot Al Iraq | Iraqi Grill Restaurant in Riyadh',
+    'meta.title': 'Qoot Al Iraq | Iraqi Grill Restaurant & Delivery in Riyadh',
     'meta.description':
-      'Authentic Iraqi grill restaurant in Riyadh: charcoal grills, Masgouf fish, Iraqi kebab and fresh Naimi lamb daily from our own farms. Visit us in Ad Dar Al Baida or order on WhatsApp.',
+      'Authentic Iraqi grill restaurant in Riyadh: charcoal grills, Masgouf fish, Iraqi kebab and fresh Naimi lamb daily from our own farms. Visit us in Ad Dar Al Baida, or order delivery up to 15 km on WhatsApp.',
     'meta.ogImageAlt': 'Qoot Al Iraq, Iraqi grill restaurant in Riyadh: a table of grills, kubba and tannour bread',
     'preview.notice': 'Preview build — menu, prices and photography are temporary sample content.',
     'skip': 'Skip to content',
@@ -386,6 +387,7 @@ const ui = {
     'location.directions': 'Directions on Google Maps',
     'location.viewMap': 'View on Google Maps',
     'location.mapPending': 'Map link added once the address is confirmed',
+    'location.delivery': 'Delivery up to {km} km around the restaurant during opening hours; the delivery fee is confirmed on WhatsApp',
 
     'reviews.eyebrow': 'From our guests',
     'reviews.title': 'Customer Reviews',

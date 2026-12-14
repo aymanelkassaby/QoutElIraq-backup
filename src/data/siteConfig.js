@@ -25,6 +25,10 @@ export const siteConfig = {
   // Delivery fee in SAR. PLACEHOLDER — `null` shows "confirmed on WhatsApp" instead of a number.
   deliveryFee: null,
 
+  // Delivery area: a circle around the restaurant (owner, via Ayman, 2026-12-13). Delivery runs during the opening hours.
+  // Shown in the location section and sent to search engines as the area served.
+  deliveryRadiusKm: 15,
+
   // Shows a slim banner stating that menu, prices and photos are sample content.
   // Set to false once real business data is in place.
   previewMode: false,
@@ -56,6 +60,7 @@ export const siteConfig = {
   social: {
     // Official profiles, URLs exactly as supplied by the owner (2026-11-09). Empty = no icon shown.
     instagram: { handle: '@qoutaliraq', url: 'https://www.instagram.com/qoutaliraq?dlrf=MXhzdzlqbmh4NHp1Zw==' }, // new link from the owner (2026-11-12)
+    facebook: 'https://www.facebook.com/people/Qout-Aleiraq/pfbid032rUUPpvmU3MiSN9Z1h4J5SUjpQGwtYDQZQFiXAraafDTabvJ8B37NDvw3eDqCGD6l/', // owner's page «Qout Aleiraq» (2026-12-14)
     tiktok: 'https://www.tiktok.com/@qootaliraq?_r=1&_t=ZS-9BFINzyDsJS',
     snapchat: 'https://snapchat.com/t/8obAADnT', // new link from the owner (2026-11-12)
     x: '',

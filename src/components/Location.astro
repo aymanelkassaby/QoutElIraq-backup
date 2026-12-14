@@ -3,6 +3,7 @@ import MapPin from '@lucide/astro/icons/map-pin';
 import Phone from '@lucide/astro/icons/phone';
 import Clock from '@lucide/astro/icons/clock';
 import Navigation from '@lucide/astro/icons/navigation';
+import Truck from '@lucide/astro/icons/truck';
 import SectionHeading from './ui/SectionHeading.astro';
 import BrandIcon from './ui/BrandIcon.astro';
 import { siteConfig, whatsappUrl } from '../data/siteConfig.js';
@@ -32,6 +33,14 @@ const { location, contact, hours } = siteConfig;
             <Clock aria-hidden="true" />
             <span>{hours[lang].map(([days, times], i) => (<>{i > 0 && <br />}{days}: <span style='white-space: nowrap'>{times}</span></>))}</span>
           </li>
+          {
+            siteConfig.deliveryRadiusKm && (
+              <li>
+                <Truck aria-hidden="true" />
+                <span>{t('location.delivery', { km: siteConfig.deliveryRadiusKm })}</span>
+              </li>
+            )
+          }
           <li>
             <Phone aria-hidden="true" />
             <span class="phones">
