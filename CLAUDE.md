@@ -8,14 +8,15 @@ A premium marketing + ordering website for **Qoot Al Iraq**, a fine-dining **Ira
 Customers browse the menu, build a cart, and send their order to the restaurant through **WhatsApp**.
 No online payment. The site itself is fully static (no server code). The Google reviews proxy is parked in
 `src/server/google-reviews.js` (not built) until live reviews are enabled.
-**Order receiver (decided 2026-12-05):** a separate ASP.NET Core + PostgreSQL API, repo `C:\Users\ayman\QootBackend`
-(GitHub `aymanelkassaby/QoutElIraq-Backend-`), only *records* each checkout for a monthly report — no staff screen, no
+**Order receiver (decided 2026-12-05):** a separate ASP.NET Core + PostgreSQL API, repo `QootBackend` (cloned next to this one)
+(GitHub `qooteliraq-boop/QoutElIraq-Backend-`), only *records* each checkout for a monthly report — no staff screen, no
 order statuses. WhatsApp stays the way the order reaches the restaurant. See "Cart & ordering flow".
 
-- Owner / developer: Ayman (GitHub `ayman-elkassabyy`). Communicates mostly in Egyptian Arabic.
+- Owner: the restaurant (GitHub `qooteliraq-boop`; all accounts are on the restaurant's own email). Handed over by the
+  original developer on 2026-12-18. Discussion is mostly in Egyptian Arabic.
 - Status: **in development, not launched.** Business data (prices, address, photos, phone numbers)
   are clearly labelled placeholders. Reviews are real, loaded live from Google. Launch is still far away.
-- Local path: `C:\Users\ayman\QoutElIraq` (git initialised, no commits / no GitHub remote yet).
+- Repo: GitHub `qooteliraq-boop/QoutElIraq` (private), branch `main`. A push to `main` deploys the site.
 
 ## Tech stack (do not change without asking)
 
@@ -25,7 +26,7 @@ order statuses. WhatsApp stays the way the order reaches the restaurant. See "Ca
 - Icons: **`@lucide/astro`** imported per icon, e.g. `import Plus from '@lucide/astro/icons/plus'`.
   Lucide has no brand logos → WhatsApp / Instagram / TikTok / Snapchat / X are custom SVGs in `src/components/ui/BrandIcon.astro`.
 - Fonts (Google Fonts): **Amiri** (Arabic display), **Cormorant Garamond** (Latin display), **IBM Plex Sans Arabic** (body).
-- Hosting: **Cloudflare Pages** (free plan), Git integration from GitHub `aymanelkassaby/QoutElIraq`. Build `npm run build`,
+- Hosting: **Cloudflare Pages** (free plan), Git integration from GitHub `qooteliraq-boop/QoutElIraq`. Build `npm run build`,
   output `dist`, Node from `.node-version`; `public/_headers` = immutable cache for `/_astro/*`.
 - **Not allowed:** React, Vue, Angular, Tailwind, Bootstrap, or a database / backend inside this site.
   The only backend is the separate order receiver (QootBackend, approved by the owner 2026-12-05).
